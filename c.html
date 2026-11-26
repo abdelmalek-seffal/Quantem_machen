@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبر 3 كرات - شبكة 9×9</title>
+    <link rel="stylesheet" href="menu.css?v=12">
+    <style>
+         :root {
+            --bg: #08111f;
+            --panel: #101d31;
+            --panel2: #14243d;
+            --line: #2b4263;
+            --text: #eef6ff;
+            --muted: #98abc4;
+            --accent: #42b7ff;
+            --accent2: #8a6cff;
+            --good: #35d39a;
+            --danger: #ff5c7a;
+            --cell: #0d192a;
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background: radial-gradient(circle at 15% 10%, rgba(66, 183, 255, .12), transparent 28%), radial-gradient(circle at 85% 80%, rgba(138, 108, 255, .11), transparent 30%), var(--bg);
+            color: var(--text);
+        }
+        
+        .wrap {
+            max-width: 1250px;
+            margin: auto;
+            padding: 22px
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 18px;
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(20, 36, 61, .95), rgba(12, 25, 43, .95));
+            box-shadow: 0 18px 50px rgba(0, 0, 0, .24)
+        }
+        
+        h1 {
+            font-size: clamp(24px, 3vw, 38px);
+            margin: 0 0 6px
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px
+        }
+        
+        .badge {
+            padding: 9px 13px;
+            border-radius: 999px;
+            background: #0b2b3b;
+            color: #62d0ff;
+            border: 1px solid #1d617e;
+            font-weight: 700
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(330px, .75fr);
+            gap: 18px
+        }
+        
+        .card {
+            background: rgba(16, 29, 49, .92);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .2)
+        }
+        
+        .cardHead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--line)
+        }
+        
+        .cardHead h2 {
+            margin: 0;
+            font-size: 17px
+        }
+        
+        .gridArea {
+            padding: 18px
+        }
+        
+        .grid {
+            position: relative;
+            width: min(100%, 720px);
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 5px;
+            aspect-ratio: 1/1;
+            background: #07101d;
+            padding: 5px;
+            border-radius: 16px;
+            border: 1px solid var(--line)
+        }
+        
+        .cell {
+            position: relative;
+            min-width: 0;
+            cursor: pointer;
+            background: linear-gradient(145deg, #0c1828, #0a1523);
+            border: 1px solid #1c304a;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .cell:hover {
+            border-color: #376286
+        }
+        
+        .cell:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px
+        }
+        
+        .cell.is-selected {
+            border-color: var(--accent);
+            box-shadow: inset 0 0 0 1px rgba(66, 183, 255, .35)
+        }
+        
+        .cell.is-selected .centerMark {
+            background: var(--accent);
+            box-shadow: 0 0 9px var(--accent)
+        }
+        
+        .cellLabel {
+            position: absolute;
+            top: 4px;
+            right: 5px;
+            font-size: 8px;
+            color: #66809e;
+            opacity: .85;
+            z-index: 3
+        }
+        
+        .centerMark {
+            position: absolute;
+            inset: 50% auto auto 50%;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #35506f;
+            transform: translate(-50%, -50%);
+            z-index: 3
+        }
+        
+        .orbitPath {
+            position: absolute;
+            z-index: 1;
+            border: 1px dashed var(--orbit-color);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            transition: opacity .15s ease, width .15s ease, height .15s ease
+        }
+        
+        .ball {
+            position: absolute;
+            width: var(--ball-size, 24px);
+            height: var(--ball-size, 24px);
+            max-width: 60%;
+            max-height: 60%;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: grab;
+            z-index: 5;
+            transition: box-shadow .2s;
+        }
+        
+        .ball:active {
+            cursor: grabbing
+        }
+        
+        .ball.is-selected {
+            outline: 2px solid #fff;
+            outline-offset: 3px
+        }
+        
+        .b1 {
+            background: radial-gradient(circle at 30% 25%, #fff, #64caff 32%, #1584d3 64%, #0b4f88);
+            box-shadow: 0 0 18px rgba(48, 175, 255, .7)
+        }
+        
+        .b2 {
+            background: radial-gradient(circle at 30% 25%, #fff, #a58cff 32%, #654ae0 64%, #39259d);
+            box-shadow: 0 0 18px rgba(138, 108, 255, .68)
+        }
+        
+        .b3 {
+            background: radial-gradient(circle at 30% 25%, #fff, #57e0ae 32%, #19ae7d 64%, #087052);
+            box-shadow: 0 0 18px rgba(53, 211, 154, .68)
+        }
+        
+        .b4 {
+            background: radial-gradient(circle at 30% 25%, #fff, #ffc568 32%, #d98219 64%, #824508);
+            box-shadow: 0 0 18px rgba(255, 181, 71, .68)
+        }
+        
+        .b5 {
+            background: radial-gradient(circle at 30% 25%, #fff, #ff8298 32%, #d83c60 64%, #851b36);
+            box-shadow: 0 0 18px rgba(255, 101, 122, .68)
+        }
+        
+        .b6 {
+            background: radial-gradient(circle at 30% 25%, #fff, #71eee0 32%, #20b6a8 64%, #08655d);
+            box-shadow: 0 0 18px rgba(77, 219, 210, .68)
+        }
+        
+        .controls {
+            padding: 16px 18px;
+            display: grid;
+            gap: 12px
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: center
+        }
+        
+        .controlBox {
+            padding: 12px;
+            border: 1px solid #263c59;
+            background: rgba(11, 25, 42, .78);
+            border-radius: 15px
+        }
+        
+        .ballTitle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            margin-bottom: 9px
+        }
+        
+        .selectOrbit {
+            margin-inline-start: auto;
+            padding: 5px 8px;
+            font-size: 10px
+        }
+        
+        .randomRotation {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 9px;
+            color: var(--muted);
+            font-size: 12px;
+            cursor: pointer
+        }
+        
+        .randomRotation input {
+            accent-color: var(--accent)
+        }
+        
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%
+        }
+        
+        .d1 {
+            background: #42b7ff;
+            box-shadow: 0 0 10px #42b7ff
+        }
+        
+        .d2 {
+            background: #8a6cff;
+            box-shadow: 0 0 10px #8a6cff
+        }
+        
+        .d3 {
+            background: #35d39a;
+            box-shadow: 0 0 10px #35d39a
+        }
+        
+        label {
+            font-size: 12px;
+            color: var(--muted)
+        }
+        
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer
+        }
+        
+        select,
+        input[type=number] {
+            width: 100%;
+            background: #091523;
+            color: var(--text);
+            border: 1px solid #314966;
+            border-radius: 10px;
+            padding: 9px
+        }
+        
+        .value {
+            font-variant-numeric: tabular-nums;
+            font-weight: 800;
+            color: #fff;
+            min-width: 62px;
+            text-align: left
+        }
+        
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 2px
+        }
+        
+        button {
+            border: 1px solid #31506f;
+            background: #0d2036;
+            color: var(--text);
+            padding: 10px 9px;
+            border-radius: 11px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: .18s;
+            font-size: 12px
+        }
+        
+        button:hover {
+            transform: translateY(-1px);
+            background: #14304d;
+            border-color: #4b78a1
+        }
+        
+        button.primary {
+            background: linear-gradient(135deg, #167eb8, #3557d2);
+            border-color: #4e9dde
+        }
+        
+        button.danger {
+            background: #351624;
+            border-color: #713148
+        }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+            padding: 0 18px 18px
+        }
+        
+        .legend div {
+            font-size: 11px;
+            color: var(--muted);
+            padding: 8px;
+            border-radius: 10px;
+            background: #0c1929
+        }
+        
+        .fieldPanel {
+            padding: 16px 18px
+        }
+        
+        .fieldTarget {
+            margin-bottom: 10px;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700
+        }
+        
+        .fields {
+            display: grid;
+            gap: 10px;
+            max-height: 430px;
+            overflow: auto;
+            padding-right: 2px
+        }
+        
+        .field {
+            border: 1px solid #2a405d;
+            background: #0c1929;
+            border-radius: 13px;
+            padding: 11px;
+            display: grid;
+            grid-template-columns: 1fr 85px 85px auto;
+            gap: 8px;
+            align-items: end
+        }
+        
+        .field strong {
+            font-size: 12px
+        }
+        
+        .field small {
+            display: block;
+            color: var(--muted);
+            margin-top: 3px
+        }
+        
+        .field input {
+            margin-top: 4px
+        }
+        
+        .miniBtn {
+            padding: 8px 9px
+        }
+        
+        .stats {
+            padding: 16px 18px;
+            border-top: 1px solid var(--line)
+        }
+        
+        .statsGrid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px
+        }
+        
+        .stat {
+            padding: 10px;
+            border-radius: 12px;
+            background: #0c1929;
+            text-align: center
+        }
+        
+        .stat b {
+            display: block;
+            font-size: 19px
+        }
+        
+        .stat span {
+            color: var(--muted);
+            font-size: 10px
+        }
+        
+        .help {
+            padding: 0 18px 17px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7
+        }
+        
+        @media (max-width:900px) {
+            .layout {
+                grid-template-columns: 1fr
+            }
+            .field {
+                grid-template-columns: 1fr 75px 75px auto
+            }
+        }
+        
+        @media (max-width:560px) {
+            .wrap {
+                padding: 10px
+            }
+            .actions {
+                grid-template-columns: repeat(2, 1fr)
+            }
+            .field {
+                grid-template-columns: 1fr 1fr
+            }
+            .field button {
+                grid-column: 1/-1
+            }
+            .statsGrid {
+                grid-template-columns: 1fr 1fr 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <div>
+                <h1>مختبر دوران 3 كرات</h1>
+                <div class="subtitle">شبكة تفاعلية 9×9 — حدد خلية وخصص سرعة المدار واتجاهه، أو أضف مدارات مستقلة.</div>
+            </div>
+            <div class="badge" id="status">● يعمل</div>
+        </header>
+
+        <div class="layout">
+            <section class="card">
+                <div class="cardHead">
+                    <h2>المحاكاة — شبكة 9×9</h2>
+                    <span id="cellInfo" class="subtitle">الموضع: 5 / 5</span>
+                </div>
+                <div class="gridArea">
+                    <div id="grid" class="grid"></div>
+                </div>
+                <div class="legend">
+                    <div>🔵 الكرة 1</div>
+                    <div>🟣 الكرة 2</div>
+                    <div>🟢 الكرة 3</div>
+                </div>
+                <div class="controls">
+                    <div class="controlBox">
+                        <div class="ballTitle"><span class="dot d1"></span> الكرة 1 <span class="value" id="v1">3659 دورة/د</span><button class="selectOrbit" type="button" data-select-orbit="1" aria-pressed="true">تحديد</button></div>
+                        <div class="row">
+                            <div><label>السرعة</label><input id="s1" type="range" min="0" max="10000" value="3659"></div>
+                            <select id="dir1"><option value="1">مع عقارب الساعة ↻</option><option value="-1">عكس عقارب الساعة ↺</option></select></div>
+                        <div><label>نصف قطر المدار <span id="r1v">3.6</span></label><input id="r1" type="range" min="0.5" max="5" step="0.1" value="3.6"></div>
+                        <div><label>حجم الكرة <span id="size1v">28</span></label><input id="size1" type="range" min="12" max="44" value="28"></div>
+                        <label class="randomRotation"><input id="random1" type="checkbox"> دوران عشوائي</label>
+                    </div>
+                    <div class="controlBox">
+                        <div class="ballTitle"><span class="dot d2"></span> الكرة 2 <span class="value" id="v2">6180 دورة/د</span><button class="selectOrbit" type="button" data-select-orbit="2" aria-pressed="false">تحديد</button></div>
+                        <div class="row">
+                            <div><label>السرعة</label><input id="s2" type="range" min="0" max="10000" value="6180"></div>
+                            <select id="dir2"><option value="1">مع عقارب الساعة ↻</option><option value="-1" selected>عكس عقارب الساعة ↺</option></select></div>
+                        <div><label>نصف قطر المدار <span id="r2v">5.0</span></label><input id="r2" type="range" min="0.5" max="5" step="0.1" value="5.0"></div>
+                        <div><label>حجم الكرة <span id="size2v">34</span></label><input id="size2" type="range" min="12" max="44" value="34"></div>
+                        <label class="randomRotation"><input id="random2" type="checkbox"> دوران عشوائي</label>
+                    </div>
+                    <div class="controlBox">
+                        <div class="ballTitle"><span class="dot d3"></span> الكرة 3 <span class="value" id="v3">1553 دورة/د</span><button class="selectOrbit" type="button" data-select-orbit="3" aria-pressed="false">تحديد</button></div>
+                        <div class="row">
+                            <div><label>السرعة</label><input id="s3" type="range" min="0" max="10000" value="1553"></div>
+                            <select id="dir3"><option value="1">مع عقارب الساعة ↻</option><option value="-1">عكس عقارب الساعة ↺</option></select></div>
+                        <div><label>نصف قطر المدار <span id="r3v">3.6</span></label><input id="r3" type="range" min="0.5" max="5" step="0.1" value="3.6"></div>
+                        <div><label>حجم الكرة <span id="size3v">24</span></label><input id="size3" type="range" min="12" max="44" value="24"></div>
+                        <label class="randomRotation"><input id="random3" type="checkbox"> دوران عشوائي</label>
+                    </div>
+
+                    <div id="extraOrbitControls"></div>
+                    <div class="actions">
+                        <button class="primary" id="toggle">⏸ إيقاف</button>
+                        <button id="sync">🔄 توحيد الاتجاه</button>
+                        <button id="opposite">↔ اتجاهان متعاكسان</button>
+                        <button class="danger" id="reset">↺ إعادة الضبط</button>
+                        <button class="primary" id="addOrbit">＋ إضافة مدار</button>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="card">
+                <div class="cardHead">
+                    <h2>إعدادات المدار المحدد</h2>
+                    <button id="addField" class="primary">＋ حقل جديد</button>
+                </div>
+                <div class="fieldPanel">
+                    <div class="fieldTarget" id="fieldsTarget">الكرة المحددة: 1</div>
+                    <div id="fields" class="fields"></div>
+                </div>
+                <div class="stats">
+                    <div class="statsGrid">
+                        <div class="stat"><b id="count">3</b><span>عدد الكرات</span></div>
+                        <div class="stat"><b id="avg">42</b><span>متوسط السرعة</span></div>
+                        <div class="stat"><b id="dirCount">2/1</b><span>↻ / ↺</span></div>
+                    </div>
+                </div>
+                <div class="help">
+                    انقر على الكرة أو زر تحديد لاختيارها، ثم انقر خلية لنقل مركز دورانها. أضف مدارًا لضبط سرعته واتجاهه ونصف قطره بشكل مستقل.
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+                const grid = document.getElementById('grid');
+                const fields = document.getElementById('fields');
+                const statusEl = document.getElementById('status');
+                const extraOrbitControls = document.getElementById('extraOrbitControls');
+
+                const balls = [{
+                    id: 1,
+                    x: 4,
+                    y: 4,
+                    angle: 0,
+                    speed: 3659,
+                    dir: 1,
+                    r: 3.6,
+                    size: 28,
+                    speedMultiplier: 1,
+                    randomRotation: false,
+                    randomTimer: 0,
+                    randomAngularVelocity: 0,
+                    phase: 0
+                }, {
+                    id: 2,
+                    x: 4,
+                    y: 4,
+                    angle: 2.2,
+                    speed: 6180,
+                    dir: -1,
+                    r: 5,
+                    size: 34,
+                    speedMultiplier: 1,
+                    randomRotation: false,
+                    randomTimer: 0,
+                    randomAngularVelocity: 0,
+                    phase: 2.2
+                }, {
+                    id: 3,
+                    x: 4,
+                    y: 4,
+                    angle: 4.3,
+                    speed: 1553,
+                    dir: 1,
+                    r: 3.6,
+                    size: 24,
+                    speedMultiplier: 1,
+                    randomRotation: false,
+                    randomTimer: 0,
+                    randomAngularVelocity: 0,
+                    phase: 4.3
+                }];
+                let running = true,
+                    last = performance.now(),
+                    fieldId = 3;
+                let dragBall = null;
+                let selectedBallId = 1;
+                const fieldState = [{
+                    name: 'مركز المدار',
+                    value: '5 / 5',
+                    unit: 'خلية',
+                    key: 'center',
+                    enabled: true
+                }, {
+                    name: 'نصف قطر الدوران',
+                    value: 4.6,
+                    unit: 'وحدة',
+                    key: 'radius',
+                    enabled: true
+                }, {
+                    name: 'مضاعف السرعة',
+                    value: 1,
+                    unit: '×',
+                    key: 'speedMultiplier',
+                    enabled: true
+                }];
+
+                function syncOrbitFields() {
+                    const ball = balls.find(item => item.id === selectedBallId);
+                    if (!ball) return;
+                    fieldState.forEach((field, index) => {
+                        let value = field.value;
+                        if (field.key === 'center') value = `${Math.round(ball.y)+1} / ${Math.round(ball.x)+1}`;
+                        if (field.key === 'radius') value = ball.r;
+                        if (field.key === 'speedMultiplier') value = ball.speedMultiplier;
+                        field.value = value;
+                        const input = fields.querySelector(`input[data-i="${index}"][data-k="value"]`);
+                        if (input) input.value = value;
+                    });
+                    document.getElementById('fieldsTarget').textContent = `الكرة المحددة: ${ball.id}`;
+                }
+
+                function updateSelectedCell() {
+                    const ball = balls.find(item => item.id === selectedBallId);
+                    if (!ball) return;
+                    grid.querySelectorAll('.cell').forEach(cell => {
+                        cell.classList.toggle('is-selected', Number(cell.dataset.x) === Math.round(ball.x) && Number(cell.dataset.y) === Math.round(ball.y));
+                    });
+                    grid.querySelectorAll('.ball').forEach(el => el.classList.toggle('is-selected', el.id === 'ball-' + ball.id));
+                    document.getElementById('cellInfo').textContent = `الموضع: ${Math.round(ball.y)+1} / ${Math.round(ball.x)+1} · الكرة ${ball.id}`;
+                    syncOrbitFields();
+                }
+
+                function selectBall(id) {
+                    if (!balls.some(ball => ball.id === id)) return;
+                    selectedBallId = id;
+                    document.querySelectorAll('[data-select-orbit]').forEach(button => {
+                        button.setAttribute('aria-pressed', String(Number(button.dataset.selectOrbit) === id));
+                    });
+                    updateSelectedCell();
+                }
+
+                function moveSelectedBallToCell(x, y) {
+                    const ball = balls.find(item => item.id === selectedBallId);
+                    if (!ball) return;
+                    ball.x = x;
+                    ball.y = y;
+                    placeBall(ball);
+                    updateSelectedCell();
+                }
+
+                function buildGrid() {
+                    grid.innerHTML = '';
+                    for (let y = 0; y < 9; y++)
+                        for (let x = 0; x < 9; x++) {
+                            const c = document.createElement('div');
+                            c.className = 'cell';
+                            c.dataset.x = x;
+                            c.dataset.y = y;
+                            c.tabIndex = 0;
+                            c.setAttribute('role', 'button');
+                            c.setAttribute('aria-label', `خلية ${y+1} × ${x+1}`);
+                            c.addEventListener('click', () => moveSelectedBallToCell(x, y));
+                            c.addEventListener('keydown', e => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    moveSelectedBallToCell(x, y);
+                                }
+                            });
+                            const l = document.createElement('span');
+                            l.className = 'cellLabel';
+                            l.textContent = (y + 1) + '×' + (x + 1);
+                            const m = document.createElement('span');
+                            m.className = 'centerMark';
+                            c.append(l, m);
+                            grid.appendChild(c);
+                        }
+                }
+
+                function cellCenter(cell) {
+                    const r = cell.getBoundingClientRect();
+                    const g = grid.getBoundingClientRect();
+                    return {
+                        x: r.left - g.left - grid.clientLeft + r.width / 2,
+                        y: r.top - g.top - grid.clientTop + r.height / 2
+                    };
+                }
+
+                function placeBall(ball) {
+                    let el = document.getElementById('ball-' + ball.id);
+                    if (!el) {
+                        el = document.createElement('div');
+                        el.id = 'ball-' + ball.id;
+                        el.className = 'ball b' + (((ball.id - 1) % 6) + 1);
+                        el.title = 'اسحب الكرة لتغيير موضعها';
+                        el.addEventListener('pointerdown', e => {
+                            selectBall(ball.id);
+                            dragBall = ball;
+                            if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+                        });
+                        el.addEventListener('click', () => selectBall(ball.id));
+                        grid.appendChild(el);
+                    }
+                    const cell = grid.querySelector(`.cell[data-x="${Math.round(ball.x)}"][data-y="${Math.round(ball.y)}"]`) || grid.querySelector('.cell[data-x="4"][data-y="4"]');
+                    const p = cellCenter(cell),
+                        r = cell.getBoundingClientRect(),
+                        g = grid.getBoundingClientRect();
+                    const orbitRadius = ball.r;
+                    const radiusX = r.width * (orbitRadius / 10);
+                    const radiusY = r.height * (orbitRadius / 10);
+                    const colors = ['#42b7ff', '#8a6cff', '#35d39a', '#ffb547', '#ff657a', '#4ddbd2'];
+                    let path = document.getElementById('orbit-path-' + ball.id);
+                    if (!path) {
+                        path = document.createElement('div');
+                        path.id = 'orbit-path-' + ball.id;
+                        path.className = 'orbitPath';
+                        path.setAttribute('aria-hidden', 'true');
+                        grid.appendChild(path);
+                    }
+                    path.style.left = p.x + 'px';
+                    path.style.top = p.y + 'px';
+                    path.style.width = (radiusX * 2) + 'px';
+                    path.style.height = (radiusY * 2) + 'px';
+                    path.style.setProperty('--orbit-color', colors[(ball.id - 1) % colors.length]);
+                    path.style.opacity = ball.id === selectedBallId ? '.85' : '.5';
+                    const px = p.x + Math.cos(ball.angle) * radiusX;
+                    const py = p.y + Math.sin(ball.angle) * radiusY;
+                    el.style.left = px + 'px';
+                    el.style.top = py + 'px';
+                    el.style.setProperty('--ball-size', ball.size + 'px');
+                    el.classList.toggle('is-selected', ball.id === selectedBallId);
+                }
+
+                grid.addEventListener('pointermove', e => {
+                    if (!dragBall) return;
+                    const g = grid.getBoundingClientRect();
+                    const column = Math.floor((e.clientX - g.left) / (g.width / 9));
+                    const sx = Math.max(0, Math.min(8, getComputedStyle(grid).direction === 'rtl' ? 8 - column : column));
+                    const sy = Math.max(0, Math.min(8, Math.floor((e.clientY - g.top) / (g.height / 9))));
+                    dragBall.x = sx;
+                    dragBall.y = sy;
+                    document.getElementById('cellInfo').textContent = `الموضع: ${sy+1} / ${sx+1}`;
+                    syncOrbitFields();
+                });
+                window.addEventListener('pointerup', () => dragBall = null);
+
+                function renderFields() {
+                    fields.innerHTML = '';
+                    fieldState.forEach((f, i) => {
+                                const row = document.createElement('div');
+                                row.className = 'field';
+                                const centerField = f.key === 'center';
+                                row.innerHTML = `
+        <div><strong>حقل ${i+1}</strong><small>${f.name}</small></div>
+                <label>القيمة<input type="${centerField ? 'text' : 'number'}" ${centerField ? 'readonly' : `step="0.1" ${f.key === 'radius' ? 'min="0.5" max="5"' : f.key === 'speedMultiplier' ? 'min="0" max="10"' : ''}`} value="${f.value}" data-i="${i}" data-k="value"></label>
+        <label>الوحدة<input type="text" value="${f.unit}" data-i="${i}" data-k="unit"></label>
+        <button class="miniBtn" data-remove="${i}">حذف</button>
+      `;
+                    fields.appendChild(row);
+                });
+                fields.querySelectorAll('input').forEach(inp => inp.addEventListener('input', e => {
+                    const i = +e.target.dataset.i,
+                        k = e.target.dataset.k;
+                    if (e.target.readOnly) return;
+                    fieldState[i][k] = k === 'value' ? Number(e.target.value) : e.target.value;
+                    const ball = balls.find(item => item.id === selectedBallId);
+                    if (!ball) return;
+                    if (fieldState[i].key === 'radius') {
+                        ball.r = Math.max(0.5, Math.min(5, Number(e.target.value) || 0.5));
+                        document.getElementById('r' + ball.id).value = ball.r;
+                        e.target.value = ball.r;
+                        placeBall(ball);
+                        updateLabels();
+                    }
+                    if (fieldState[i].key === 'speedMultiplier') {
+                        ball.speedMultiplier = Math.max(0, Math.min(10, Number(e.target.value) || 0));
+                        e.target.value = ball.speedMultiplier;
+                        updateLabels();
+                    }
+                }));
+                fields.querySelectorAll('button[data-remove]').forEach(b => b.onclick = () => {
+                    fieldState.splice(+b.dataset.remove, 1);
+                    renderFields();
+                });
+            }
+
+            function updateLabels() {
+                balls.forEach(ball => {
+                    const value = Math.round(ball.speed * ball.speedMultiplier);
+                    const label = document.getElementById('v' + ball.id);
+                    if (label) label.textContent = `${value} دورة/د`;
+                    const radiusLabel = document.getElementById('r' + ball.id + 'v');
+                    if (radiusLabel) radiusLabel.textContent = ball.r.toFixed(1);
+                });
+                const average = balls.reduce((sum, ball) => sum + ball.speed * ball.speedMultiplier, 0) / balls.length;
+                document.getElementById('count').textContent = balls.length;
+                document.getElementById('avg').textContent = Math.round(average);
+                const clockwise = balls.filter(ball => ball.dir === 1).length;
+                document.getElementById('dirCount').textContent = `${clockwise}/${balls.length-clockwise}`;
+            }
+
+            function bindBallControls(ball) {
+                const speed = document.getElementById('s' + ball.id);
+                const direction = document.getElementById('dir' + ball.id);
+                const radius = document.getElementById('r' + ball.id);
+                const size = document.getElementById('size' + ball.id);
+                const random = document.getElementById('random' + ball.id);
+                speed.addEventListener('input', () => {
+                    ball.speed = Number(speed.value);
+                    updateLabels();
+                });
+                direction.addEventListener('change', () => {
+                    ball.dir = Number(direction.value);
+                    updateLabels();
+                });
+                radius.addEventListener('input', () => {
+                    ball.r = Number(radius.value);
+                    if (ball.id === selectedBallId) syncOrbitFields();
+                    updateLabels();
+                });
+                size.addEventListener('input', () => {
+                    ball.size = Number(size.value);
+                    document.getElementById('size' + ball.id + 'v').textContent = ball.size;
+                    placeBall(ball);
+                });
+                random.addEventListener('change', () => {
+                    ball.randomRotation = random.checked;
+                    ball.randomTimer = 0;
+                });
+            }
+
+            balls.forEach(bindBallControls);
+            document.querySelectorAll('[data-select-orbit]').forEach(button => {
+                button.addEventListener('click', () => selectBall(Number(button.dataset.selectOrbit)));
+            });
+
+            function addOrbit() {
+                const id = Math.max(...balls.map(ball => ball.id)) + 1;
+                const ball = {
+                    id,
+                    x: 4,
+                    y: 4,
+                    angle: id * 1.7,
+                    speed: 1800 + (id % 5) * 400,
+                    dir: id % 2 ? -1 : 1,
+                    r: 1.2 + (id % 5) * 0.45,
+                    size: 24,
+                    speedMultiplier: 1,
+                    randomRotation: false,
+                    randomTimer: 0,
+                    randomAngularVelocity: 0,
+                    phase: id * 1.7
+                };
+                balls.push(ball);
+                const color = ['#42b7ff', '#8a6cff', '#35d39a', '#ffb547', '#ff657a', '#4ddbd2'][(id - 1) % 6];
+                const control = document.createElement('div');
+                control.className = 'controlBox';
+                control.id = 'orbitControl' + id;
+                control.innerHTML = `
+                    <div class="ballTitle"><span class="dot" style="background:${color};box-shadow:0 0 10px ${color}"></span> الكرة ${id}<span class="value" id="v${id}"></span><button class="selectOrbit" type="button" data-select-orbit="${id}" aria-pressed="false">تحديد</button></div>
+                    <div class="row"><div><label>السرعة</label><input id="s${id}" type="range" min="0" max="10000" value="${ball.speed}"></div><select id="dir${id}"><option value="1">مع عقارب الساعة ↻</option><option value="-1" ${ball.dir === -1 ? 'selected' : ''}>عكس عقارب الساعة ↺</option></select></div>
+                    <div><label>نصف قطر المدار <span id="r${id}v"></span></label><input id="r${id}" type="range" min="0.5" max="5" step="0.1" value="${ball.r}"></div>
+                    <div><label>حجم الكرة <span id="size${id}v">${ball.size}</span></label><input id="size${id}" type="range" min="12" max="44" value="${ball.size}"></div>
+                    <label class="randomRotation"><input id="random${id}" type="checkbox"> دوران عشوائي</label>
+                    <button class="miniBtn" type="button" data-remove-orbit="${id}">حذف المدار</button>`;
+                extraOrbitControls.appendChild(control);
+                bindBallControls(ball);
+                control.querySelector('[data-select-orbit]').addEventListener('click', () => selectBall(id));
+                control.querySelector('[data-remove-orbit]').addEventListener('click', () => {
+                    const index = balls.findIndex(item => item.id === id);
+                    if (index < 0) return;
+                    balls.splice(index, 1);
+                    const ballElement = document.getElementById('ball-' + id);
+                    if (ballElement) ballElement.remove();
+                    const pathElement = document.getElementById('orbit-path-' + id);
+                    if (pathElement) pathElement.remove();
+                    control.remove();
+                    if (selectedBallId === id) selectBall(balls[0].id);
+                    updateLabels();
+                });
+                placeBall(ball);
+                selectBall(id);
+                updateLabels();
+            }
+
+            document.getElementById('addOrbit').addEventListener('click', addOrbit);
+
+            document.getElementById('toggle').onclick = () => {
+                running = !running;
+                document.getElementById('toggle').textContent = running ? '⏸ إيقاف' : '▶ تشغيل';
+                statusEl.textContent = running ? '● يعمل' : 'Ⅱ متوقف';
+            };
+            document.getElementById('sync').onclick = () => {
+                [1, 2, 3].forEach(i => document.getElementById('dir' + i).value = '1');
+                balls.forEach(b => b.dir = 1);
+                updateLabels();
+            };
+            document.getElementById('opposite').onclick = () => {
+                document.getElementById('dir1').value = '1';
+                document.getElementById('dir2').value = '-1';
+                document.getElementById('dir3').value = '1';
+                balls[0].dir = 1;
+                balls[1].dir = -1;
+                balls[2].dir = 1;
+                updateLabels();
+            };
+            document.getElementById('reset').onclick = () => {
+                balls[0].speed = 3659;
+                balls[0].dir = 1;
+                balls[0].angle = 0;
+                balls[0].r = 3.6;
+                balls[0].size = 28;
+                balls[0].speedMultiplier = 1;
+                balls[0].randomRotation = false;
+                balls[1].speed = 6180;
+                balls[1].dir = -1;
+                balls[1].angle = 2.2;
+                balls[1].r = 5;
+                balls[1].size = 34;
+                balls[1].speedMultiplier = 1;
+                balls[1].randomRotation = false;
+                balls[2].speed = 1553;
+                balls[2].dir = 1;
+                balls[2].angle = 4.3;
+                balls[2].r = 3.6;
+                balls[2].size = 24;
+                balls[2].speedMultiplier = 1;
+                balls[2].randomRotation = false;
+                [1, 2, 3].forEach(i => {
+                    document.getElementById('s' + i).value = balls[i - 1].speed;
+                    document.getElementById('dir' + i).value = String(balls[i - 1].dir);
+                    document.getElementById('r' + i).value = balls[i - 1].r;
+                    document.getElementById('size' + i).value = balls[i - 1].size;
+                    document.getElementById('size' + i + 'v').textContent = balls[i - 1].size;
+                    document.getElementById('random' + i).checked = false;
+                });
+                syncOrbitFields();
+                updateLabels();
+            };
+            document.getElementById('addField').onclick = () => {
+                fieldId++;
+                fieldState.push({
+                    name: `حقل مخصص ${fieldId}`,
+                    value: 0,
+                    unit: 'قيمة',
+                    enabled: true
+                });
+                renderFields();
+            };
+
+            function animate(now) {
+                const dt = Math.min(.05, (now - last) / 1000);
+                last = now;
+                if (running && !dragBall) {
+                    balls.forEach(b => {
+                        if (b.randomRotation) {
+                            b.randomTimer -= dt;
+                            if (b.randomTimer <= 0) {
+                                const angularSpeed = b.speed * b.speedMultiplier / 60 * Math.PI * 2;
+                                b.randomAngularVelocity = (Math.random() * 2 - 1) * angularSpeed;
+                                b.randomTimer = 0.2 + Math.random() * 0.65;
+                            }
+                            b.angle += b.randomAngularVelocity * dt;
+                        } else {
+                            b.angle += b.dir * (b.speed * b.speedMultiplier / 60) * Math.PI * 2 * dt;
+                        }
+                        placeBall(b);
+                    });
+                } else balls.forEach(placeBall);
+                requestAnimationFrame(animate);
+            }
+
+            buildGrid();
+            renderFields();
+            updateLabels();
+            balls.forEach(placeBall);
+            updateSelectedCell();
+            requestAnimationFrame(animate);
+            window.addEventListener('resize', () => balls.forEach(placeBall));
+        })();
+    </script>
+    <script src="menu.js?v=7"></script>
+</body>
+
+</html>

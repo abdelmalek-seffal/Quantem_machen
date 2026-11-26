@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مختبر الفيزياء ثلاثي الأبعاد</title>
+<style>
+:root{--bg:#03060c;--panel:#0a1220;--panel2:#101c30;--line:#29415f;--text:#edf6ff;--muted:#9fb2ca;--accent:#68caff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 370px}
+#view{position:relative;min-width:0;background:radial-gradient(circle at 50% 40%,#102039 0,#050a13 44%,#02050b 100%)}
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#canvas.drag{cursor:grabbing}
+.title{position:absolute;top:15px;left:16px;right:16px;padding:13px 15px;border:1px solid rgba(150,195,255,.23);border-radius:16px;background:rgba(4,9,18,.58);backdrop-filter:blur(12px);pointer-events:none}
+.title h1{margin:0 0 4px;font-size:20px}.title p{margin:0;color:var(--muted);font-size:12px}
+.chips{position:absolute;bottom:15px;left:15px;right:15px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}.chip{padding:8px 11px;border:1px solid rgba(150,195,255,.2);border-radius:999px;background:rgba(4,10,20,.7);font-size:12px}
+#panel{height:100%;overflow:auto;padding:15px;background:linear-gradient(180deg,#0a1322,#060c16);border-left:1px solid rgba(150,195,255,.15)}#panel::-webkit-scrollbar{width:7px}#panel::-webkit-scrollbar-thumb{background:#263d5b;border-radius:10px}
+.box{padding:13px;margin-bottom:11px;border:1px solid rgba(150,195,255,.17);border-radius:15px;background:rgba(12,21,36,.82)}.box h2,.box h3{margin:0 0 9px}.box h2{font-size:18px}.box h3{font-size:13px}.sub{font-size:11px;color:var(--muted);line-height:1.8}
+.row{margin:10px 0}.row label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}.v{color:var(--accent);font-variant-numeric:tabular-nums}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}select,input[type=number]{width:100%;padding:9px;border-radius:10px;border:1px solid rgba(150,195,255,.2);background:#0b1422;color:#edf6ff;outline:none}input[type=range]{width:100%;accent-color:#68caff}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:1px solid rgba(150,195,255,.22);border-radius:11px;padding:9px;background:linear-gradient(#172840,#0b1525);color:#edf6ff;cursor:pointer}.btn:hover{border-color:rgba(104,202,255,.7)}
+.formula{border:1px dashed rgba(150,195,255,.22);padding:9px;border-radius:10px;font-size:12px;line-height:1.9;color:#dceaff}.check{display:flex;gap:8px;align-items:center;font-size:12px;margin:8px 0;cursor:pointer}.check input{width:auto}
+@media(max-width:900px){#app{display:block}#view{height:100vh}#panel{position:absolute;z-index:5;top:10px;right:10px;width:min(370px,calc(100% - 20px));height:calc(100% - 20px);border:1px solid var(--line);border-radius:18px}}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="view">
+<canvas id="canvas"></canvas>
+<div class="title"><h1 id="title">Fullerene — C₆₀</h1><p id="subtitle">مجسم ثلاثي الأبعاد قابل للدوران والتحكم</p></div>
+<div class="chips"><span class="chip" id="c1">العناصر: 60</span><span class="chip" id="c2">الروابط: 90</span><span class="chip" id="c3">المقياس: 1×</span><span class="chip" id="c4">اهتزاز: 3.0 Hz</span><span class="chip" id="c5">الشحنة: محايد</span><span class="chip" id="c6">الجزيئات: 0</span></div>
+</section>
+<aside id="panel">
+<div class="box"><h2>🧠 مختبر Classical + Quantum</h2><div class="sub">نسخة مستقلة تعمل مباشرة داخل المتصفح دون Three.js أو مكتبات خارجية. اسحب على المجسم لتدويره، واستعمل عجلة الفأرة للتكبير والتصغير. يمكنك الآن محاكاة اهتزاز الذرات أو اهتزاز المجسم كاملًا.</div></div>
+<div class="box"><h3>🧩 اختيار المجسم</h3><div class="row"><label>النموذج</label><select id="model"><option value="fullerene">Fullerene C₆₀</option><option value="graphene">Graphene</option><option value="nanotube">Carbon Nanotube</option><option value="graphite">Graphite</option><option value="crystal">Crystal Lattice + Basis</option><option value="cluster">Atomic / Particle Cluster</option><option value="atom">Atom → Nucleus → Quarks</option></select></div><div class="buttons"><button class="btn" id="rebuild">إعادة البناء</button><button class="btn" id="pause">إيقاف الحركة</button></div></div>
+<div class="box"><h3>🔄 الدوران والحركة</h3>
+<div class="row"><label>سرعة X <span class="v" id="rxv">0.35</span></label><input id="rx" type="range" min="-2" max="2" step=".01" value=".35"></div>
+<div class="row"><label>سرعة Y <span class="v" id="ryv">0.55</span></label><input id="ry" type="range" min="-2" max="2" step=".01" value=".55"></div>
+<div class="row"><label>سرعة Z <span class="v" id="rzv">0.15</span></label><input id="rz" type="range" min="-2" max="2" step=".01" value=".15"></div>
+<div class="row"><label>الزمن <span class="v" id="tv">1.00×</span></label><input id="time" type="range" min="0" max="3" step=".05" value="1"></div></div>
+<div class="box"><h3>〰️ اهتزاز العناصر والمجسم</h3>
+<label class="check"><input id="vibration" type="checkbox" checked> تفعيل الاهتزاز</label>
+<div class="row"><label>هدف الاهتزاز</label><select id="vibTarget"><option value="elements">العناصر / الذرات فقط</option><option value="whole">المجسم كاملًا</option><option value="both">العناصر + المجسم كاملًا</option></select></div>
+<div class="row"><label>نوع الاهتزاز</label><select id="vibMode"><option value="radial">شعاعي حول موضع الاتزان</option><option value="xyz">ثلاثي المحاور X/Y/Z</option><option value="thermal">حراري / عشوائي منظم</option></select></div>
+<div class="row"><label>سعة الاهتزاز <span class="v" id="ampv">0.12</span></label><input id="amp" type="range" min="0" max=".60" step=".01" value=".12"></div>
+<div class="row"><label>تردد الاهتزاز <span class="v" id="freqv">3.00 Hz</span></label><input id="freq" type="range" min="0" max="15" step=".1" value="3"></div>
+<div class="sub">اهتزاز العناصر يحاكي بصريًا حركة الذرات حول مواضع الاتزان، بينما اهتزاز المجسم يطبق حركة كلية صغيرة على النموذج.</div></div>
+<div class="box"><h3>⚡🧲 تفاعل الجزيئات مع الشحنات</h3>
+<label class="check"><input id="interaction" type="checkbox" checked> تفعيل التفاعل الكهروستاتيكي</label>
+<div class="row"><label>مصادر الشحنة حول المجسم</label><select id="chargePattern"><option value="none">بدون شحنة</option><option value="positive">جسم موجب +</option><option value="negative">جسم سالب −</option><option value="dipole" selected>ثنائي القطب + / −</option><option value="quadrupole">أربع شحنات + + / − −</option></select></div>
+<div class="row"><label>شحنة المصدر <span class="v" id="chargev">1.00</span></label><input id="chargeStrength" type="range" min="0.1" max="3" step=".05" value="1"></div>
+<div class="row"><label>نوع الجزيء <span class="v" id="moleculeTypeV">H₂O قطبي</span></label><select id="moleculeType"><option value="h2o" selected>H₂O — ماء قطبي</option><option value="hcl">HCl — جزيء قطبي</option><option value="nh3">NH₃ — أمونيا قطبية</option><option value="dipole">Dipole — ثنائي قطب</option><option value="na">Na⁺ — أيون موجب</option><option value="cl">Cl⁻ — أيون سالب</option><option value="o2">O₂ — جزيء متعادل</option></select></div>
+<div class="row"><label>عدد الجزيئات <span class="v" id="moleculeCountV">4</span></label><input id="moleculeCount" type="range" min="0" max="12" step="1" value="4"></div>
+<div class="row"><label>قوة التفاعل <span class="v" id="kcv">1.00</span></label><input id="coulombK" type="range" min="0" max="2.5" step=".05" value="1"></div>
+<div class="row"><label>سرعة الجزيئات <span class="v" id="molSpeedV">1.00×</span></label><input id="molSpeed" type="range" min="0" max="3" step=".05" value="1"></div>
+<div class="row"><label>التخميد <span class="v" id="dampV">0.98</span></label><input id="damping" type="range" min=".80" max="1" step=".005" value=".98"></div>
+<label class="check"><input id="showCharges" type="checkbox" checked> إظهار + و − على مصادر الشحنة</label>
+<label class="check"><input id="showField" type="checkbox" checked> إظهار مجال الشحنة</label>
+<button class="btn" id="resetMolecules" style="width:100%;margin-top:7px">إعادة إطلاق الجزيئات</button>
+<div class="sub">النموذج يستخدم <b>قانون كولوم في وحدات مُطبَّعة</b>: F ∝ q₁q₂/r². الجزيئات القطبية تحتوي شحنات جزئية +/−، لذلك يمكن أن تنجذب وتدور نحو المصدر المشحون. هذا نموذج تعليمي وليس محاكاة كيميائية دقيقة.</div></div>
+<div class="box"><h3>📏 الحجم والهندسة</h3>
+<div class="row"><label>الحجم العام <span class="v" id="scalev">1.00×</span></label><input id="scale" type="range" min=".35" max="2.5" step=".01" value="1"></div>
+<div class="row"><label>نصف قطر الذرة <span class="v" id="radiusv">0.18</span></label><input id="radius" type="range" min=".05" max=".42" step=".01" value=".18"></div>
+<div class="row"><label>طول الرابطة <span class="v" id="bondv">1.00</span></label><input id="bond" type="range" min=".45" max="2.2" step=".01" value="1"></div>
+<div class="row"><label>التباعد <span class="v" id="spacev">1.20</span></label><input id="spacing" type="range" min=".55" max="2.4" step=".01" value="1.2"></div></div>
+<div class="box"><h3>🧱 Crystal Lattice</h3><div class="grid2"><div><label class="sub">Nx</label><input id="nx" type="number" min="1" max="8" value="4"></div><div><label class="sub">Ny</label><input id="ny" type="number" min="1" max="8" value="4"></div><div><label class="sub">Nz</label><input id="nz" type="number" min="1" max="8" value="4"></div><div><label class="sub">Basis</label><input id="basis" type="number" min=".1" max="2" step=".05" value=".65"></div></div></div>
+<div class="box"><h3>⚛️ الذرة والنواة</h3><div class="row"><label>Protons <span class="v" id="pv">6</span></label><input id="protons" type="range" min="1" max="20" value="6"></div><div class="row"><label>Neutrons <span class="v" id="nv">6</span></label><input id="neutrons" type="range" min="0" max="24" value="6"></div><div class="row"><label>Quarks <span class="v" id="qv">18</span></label><input id="quarks" type="range" min="3" max="36" step="3" value="18"></div><div class="sub">تمثيل الكواركات تعليمي بصري، وليس وصفًا لمدارات كلاسيكية داخل البروتون.</div></div>
+<div class="box"><h3>🎛️ العرض</h3><label class="check"><input id="bonds" type="checkbox" checked> إظهار الروابط</label><label class="check"><input id="grid" type="checkbox" checked> شبكة مرجعية</label><label class="check"><input id="axes" type="checkbox"> محاور X/Y/Z</label><label class="check"><input id="auto" type="checkbox" checked> دوران تلقائي</label><label class="check"><input id="pulse" type="checkbox" checked> نبض ضوئي</label><div class="row"><label>الإضاءة <span class="v" id="lightv">1.30</span></label><input id="light" type="range" min=".2" max="3" step=".05" value="1.3"></div></div>
+<div class="box"><h3>📐 المعادلة</h3><div class="formula" id="formula">Crystal = Lattice + Basis<br>R = n₁a₁ + n₂a₂ + n₃a₃</div><div class="sub" id="explain">الفوليرين شبكة كربونية مغلقة؛ القوى بين الذرات يمكن ربطها بطاقة الوضع.</div></div>
+</aside></div>
+<script>
+(() => {
+  'use strict';
+  const canvas=document.getElementById('canvas'), ctx=canvas.getContext('2d');
+  if(!ctx){ alert('المتصفح لا يدعم Canvas 2D.'); return; }
+  const $=id=>document.getElementById(id);
+  const COLORS={c:'#8dd7ff',r:'#ff4d5a',y:'#ffd43b',b:'#59aaff',g:'#52e4a1',p:'#d175ff',w:'#f2f7ff',s:'#aebacc'};
+  const palette=['#8dd7ff','#ff4d5a','#ffd43b','#59aaff','#52e4a1','#d175ff','#f2f7ff','#aebacc'];
+  let W=1,H=1,DPR=1,world=[],edges=[],dots=[],molecules=[],chargeSources=[],kind='fullerene';
+  let yaw=.72,pitch=-.15,zoom=1,paused=false,t=0,last=performance.now();
+  let drag=false,lx=0,ly=0;
+  let seed=1234567;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const v3=(x=0,y=0,z=0)=>({x,y,z});
+  const add=(a,b)=>v3(a.x+b.x,a.y+b.y,a.z+b.z);
+  const sub=(a,b)=>v3(a.x-b.x,a.y-b.y,a.z-b.z);
+  const mul=(a,s)=>v3(a.x*s,a.y*s,a.z*s);
+  const len=a=>Math.hypot(a.x,a.y,a.z);
+
+  // ===== Coulomb / molecular interaction layer =====
+  function rotateY(p,a){const c=Math.cos(a),s=Math.sin(a);return v3(p.x*c-p.z*s,p.y,p.x*s+p.z*c)}
+  function moleculeSpec(type){
+    const specs={
+      h2o:{name:'H₂O قطبي',atoms:[{p:v3(0,0,0),q:-1,r:.20,c:COLORS.r},{p:v3(.62,.25,0),q:.5,r:.14,c:COLORS.w},{p:v3(-.62,.25,0),q:.5,r:.14,c:COLORS.w}],mass:1.2},
+      hcl:{name:'HCl قطبي',atoms:[{p:v3(-.42,0,0),q:.6,r:.13,c:COLORS.w},{p:v3(.42,0,0),q:-.6,r:.20,c:COLORS.g}],mass:1.35},
+      nh3:{name:'NH₃ قطبية',atoms:[{p:v3(0,.08,0),q:-.75,r:.20,c:COLORS.b},{p:v3(.52,-.28,.25),q:.25,r:.12,c:COLORS.w},{p:v3(-.52,-.28,.25),q:.25,r:.12,c:COLORS.w},{p:v3(0,-.28,-.52),q:.25,r:.12,c:COLORS.w}],mass:1.25},
+      dipole:{name:'Dipole ثنائي قطب',atoms:[{p:v3(-.48,0,0),q:-.8,r:.17,c:COLORS.b},{p:v3(.48,0,0),q:.8,r:.17,c:COLORS.r}],mass:1.0},
+      na:{name:'Na⁺ أيون موجب',atoms:[{p:v3(0,0,0),q:1,r:.22,c:COLORS.y}],mass:1.0},
+      cl:{name:'Cl⁻ أيون سالب',atoms:[{p:v3(0,0,0),q:-1,r:.22,c:COLORS.g}],mass:1.0},
+      o2:{name:'O₂ متعادل',atoms:[{p:v3(-.38,0,0),q:0,r:.19,c:COLORS.r},{p:v3(.38,0,0),q:0,r:.19,c:COLORS.r}],mass:1.2}
+    };
+    return specs[type] || specs.h2o;
+  }
+
+  function chargeLayout(){
+    const pattern=$('chargePattern').value,Q=+$('chargeStrength').value;
+    if(pattern==='none' || Q===0) return [];
+    if(pattern==='positive') return [{p:v3(0,0,0),q:Q,label:'+' ,c:'#ff5967'}];
+    if(pattern==='negative') return [{p:v3(0,0,0),q:-Q,label:'−',c:'#55b7ff'}];
+    if(pattern==='dipole') return [{p:v3(-1.55,0,0),q:Q,label:'+',c:'#ff5967'},{p:v3(1.55,0,0),q:-Q,label:'−',c:'#55b7ff'}];
+    return [
+      {p:v3(-1.35,.85,0),q:Q,label:'+',c:'#ff5967'},
+      {p:v3(1.35,.85,0),q:Q,label:'+',c:'#ff5967'},
+      {p:v3(-1.35,-.85,0),q:-Q,label:'−',c:'#55b7ff'},
+      {p:v3(1.35,-.85,0),q:-Q,label:'−',c:'#55b7ff'}
+    ];
+  }
+
+  function rebuildCharges(){ chargeSources=chargeLayout(); updateInfo(); }
+
+  function spawnMolecule(spec, i){
+    const a=2*Math.PI*(i/Math.max(1,+$('moleculeCount').value))+rand()*.7;
+    const b=Math.acos(2*rand()-1);
+    const r=4.0+rand()*1.8;
+    const p=v3(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));
+    const tang=v3(-p.z,0,p.x);
+    const tl=Math.max(len(tang),.001);
+    const speed=(.15+rand()*.38)*+$('molSpeed').value;
+    return {type:$('moleculeType').value,name:spec.name,atoms:spec.atoms.map(a=>({...a,p:v3(a.p.x,a.p.y,a.p.z)})),pos:p,vel:mul(tang,speed/tl),angle:rand()*Math.PI*2,angVel:(rand()-.5)*.8,mass:spec.mass,phase:rand()*Math.PI*2};
+  }
+
+  function moleculeAtomPosition(m,a){return add(m.pos,rotateY(a.p,m.angle));}
+
+  function resetMolecules(){
+    molecules=[];
+    const count=+$('moleculeCount').value;
+    const spec=moleculeSpec($('moleculeType').value);
+    for(let i=0;i<count;i++) molecules.push(spawnMolecule(spec,i));
+    updateInfo();
+  }
+
+  function updateMolecules(dt){
+    if(!$('interaction').checked && molecules.length===0) return;
+    const tm=+$('time').value, K=+$('coulombK').value, damp=+$('damping').value, speedMul=+$('molSpeed').value;
+    const soft=.28, maxA=2.8;
+
+    for(const m of molecules){
+      let net=v3(), torque=0;
+      for(const a of m.atoms){
+        const wp=moleculeAtomPosition(m,a);
+        for(const s of chargeSources){
+          const rv=sub(wp,s.p), r2=rv.x*rv.x+rv.y*rv.y+rv.z*rv.z, r=Math.max(Math.sqrt(r2),.05);
+          if(Math.abs(a.q)>0){
+            const f=K*s.q*a.q/(r2+soft*soft);
+            const unit=mul(rv,1/r);
+            const F=mul(unit,clamp(f,-maxA,maxA));
+            net=add(net,F);
+            const arm=sub(wp,m.pos);
+            // دوران حول محور Y بصورة مبسطة لإظهار توجّه الجزيء القطبي.
+            torque += arm.x*F.z-arm.z*F.x;
+          }
+          // تنافر قصير المدى يمنع ابتلاع الجزيء داخل مصدر الشحنة.
+          if(r<.78){
+            const push=mul(rv,0.75/Math.max(r2,.08));
+            net=add(net,push);
+          }
+        }
+      }
+
+      const acc=mul(net,1/Math.max(m.mass,.1));
+      m.vel=add(m.vel,mul(acc,dt*tm*1.15));
+      const d=Math.pow(damp,dt*60);
+      m.vel=mul(m.vel,d);
+      m.vel=mul(m.vel,clamp(speedMul,0,3));
+
+      // مجال حركة مريح بصريًا حول المختبر.
+      const rr=len(m.pos);
+      if(rr>7){m.vel=add(m.vel,mul(m.pos,-0.035*(rr-7)));}
+      if(rr<2.0 && rr>0){m.vel=add(m.vel,mul(m.pos,-0.035*(rr-2.0)));}
+
+      m.pos=add(m.pos,mul(m.vel,dt*tm));
+      m.angVel += torque*dt*tm*.25;
+      m.angVel *= Math.pow(.965,dt*60);
+      m.angle += m.angVel*dt*tm;
+    }
+  }
+
+  function chargeColorAlpha(hex,a){return hex;}
+
+
+  // اهتزاز حتمي لكل عنصر حتى تتحرك الذرات بشكل متمايز مع بقاء الروابط متزامنة.
+  function pointPhase(p){
+    const n=Math.sin(p.x*12.9898+p.y*78.233+p.z*37.719)*43758.5453;
+    return (n-Math.floor(n))*Math.PI*2;
+  }
+
+  function vibOffset(p,phase){
+    if(!$('vibration').checked || $('vibTarget').value==='whole') return v3();
+    const amp=+$('amp').value;
+    const freq=+$('freq').value;
+    const mode=$('vibMode').value;
+    const w=2*Math.PI*freq;
+    const q=w*t+phase;
+
+    if(amp<=0 || freq<=0) return v3();
+
+    if(mode==='radial'){
+      const L=Math.max(len(p),.001);
+      const n=mul(p,1/L);
+      return mul(n,amp*Math.sin(q));
+    }
+
+    if(mode==='xyz'){
+      return v3(
+        amp*Math.sin(q),
+        amp*.82*Math.sin(q+2.1),
+        amp*.68*Math.sin(q+4.2)
+      );
+    }
+
+    // thermal: مزيج من ترددات وأطوار مختلفة، لكنه حتمي وقابل لإعادة الإنتاج.
+    return v3(
+      amp*(.62*Math.sin(q)+.25*Math.sin(q*1.73+1.4)),
+      amp*(.55*Math.sin(q*1.21+2.1)+.22*Math.sin(q*2.03)),
+      amp*(.58*Math.sin(q*.87+4.0)+.28*Math.sin(q*1.61+.7))
+    );
+  }
+
+  function wholeVibration(){
+    if(!$('vibration').checked || $('vibTarget').value==='elements') return {offset:v3(),yaw:0,pitch:0,scale:1};
+    const amp=+$('amp').value;
+    const freq=+$('freq').value;
+    if(amp<=0 || freq<=0) return {offset:v3(),yaw:0,pitch:0,scale:1};
+    const q=2*Math.PI*freq*t;
+    return {
+      offset:v3(
+        amp*.75*Math.sin(q),
+        amp*.55*Math.sin(q*1.17+1.3),
+        amp*.65*Math.sin(q*.83+2.2)
+      ),
+      yaw:amp*.045*Math.sin(q*.77),
+      pitch:amp*.035*Math.sin(q*1.09+1.2),
+      scale:1+amp*.035*Math.sin(q*1.31+2.3)
+    };
+  }
+
+  function resize(){
+    const r=canvas.getBoundingClientRect(); W=Math.max(1,r.width); H=Math.max(1,r.height); DPR=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.floor(W*DPR); canvas.height=Math.floor(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize',resize); resize();
+
+  canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.classList.add('drag');canvas.setPointerCapture?.(e.pointerId)});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return; const dx=e.clientX-lx,dy=e.clientY-ly; lx=e.clientX;ly=e.clientY; yaw+=dx*.008; pitch=clamp(pitch+dy*.008,-1.45,1.45)});
+  canvas.addEventListener('pointerup',e=>{drag=false;canvas.classList.remove('drag');canvas.releasePointerCapture?.(e.pointerId)});
+  canvas.addEventListener('pointercancel',()=>{drag=false;canvas.classList.remove('drag')});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.35,3.5)},{passive:false});
+
+  function rotate(p, extraYaw=0, extraPitch=0){
+    let cy=Math.cos(yaw+extraYaw),sy=Math.sin(yaw+extraYaw), cp=Math.cos(pitch+extraPitch),sp=Math.sin(pitch+extraPitch);
+    let x=p.x*cy-p.z*sy, z=p.x*sy+p.z*cy;
+    let y=p.y*cp-z*sp, zz=p.y*sp+z*cp;
+    return v3(x,y,zz);
+  }
+  function project(p, phase=0){
+    const whole=wholeVibration();
+    let q=add(mul(p,+$('scale').value*whole.scale),whole.offset);
+    q=add(q,vibOffset(p,phase));
+    q=rotate(q,whole.yaw,whole.pitch);
+    const camera=12/zoom, f=420;
+    const z=camera-q.z;
+    const s=f/Math.max(2,z);
+    return {x:W*.50+q.x*s,y:H*.50-q.y*s,z:q.z, s, depth:z};
+  }
+
+  function atom(p,color,r=.18,type='atom'){world.push({p,color,r,type,phase:rand()*Math.PI*2});}
+  function edge(a,b,color='#8299b5',w=.03){edges.push({a,b,color,w});}
+  function dot(p,color){dots.push({p,color,phase:rand()*Math.PI*2});}
+  function clear(){world=[];edges=[];dots=[];molecules=[];seed=1234567;chargeSources=chargeLayout();}
+
+  function buildFullerene(){
+    const pts=[]; const golden=(1+Math.sqrt(5))/2;
+    const rings=[
+      {n:10,r:2.28,y:.65}, {n:20,r:2.65,y:.15}, {n:20,r:2.65,y:-.15}, {n:10,r:2.28,y:-.65}
+    ];
+    rings.forEach((ring,ri)=>{for(let i=0;i<ring.n;i++){let a=2*Math.PI*(i+((ri%2)?.5:0))/ring.n; pts.push(v3(ring.r*Math.cos(a),ring.y*Math.sin(a*2.1)+(ri===0?.35:0),ring.r*Math.sin(a)));}});
+    pts.forEach(p=>atom(p,COLORS.c,.17));
+    const candidates=[];
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++) candidates.push([len(sub(pts[i],pts[j])),i,j]);
+    candidates.sort((a,b)=>a[0]-b[0]);
+    const used=new Set();
+    for(const [,i,j] of candidates){if(used.size>=90)break;const k=i+':'+j;if(!used.has(k)){used.add(k);edge(pts[i],pts[j],'#87a8c6',.025)}}
+  }
+  function buildGraphene(){
+    const N=9,M=7,a=.92*+$('bond').value,h=Math.sqrt(3)*a*.5,pts=[];
+    for(let y=0;y<M;y++)for(let x=0;x<N;x++){let ox=(y%2)*a*.5;pts.push(v3((x*a+ox)-N*a*.5,0,(y*h)-M*h*.5));}
+    pts.forEach(p=>atom(p,COLORS.c,.18));
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)if(len(sub(pts[i],pts[j]))<a*1.06)edge(pts[i],pts[j],'#78a8c8',.028);
+  }
+  function buildNanotube(){
+    const rings=20,around=16,R=2.35,step=.4,pts=[];
+    for(let z=0;z<rings;z++)for(let i=0;i<around;i++){let a=2*Math.PI*i/around+(z%2?Math.PI/around:0);pts.push(v3(R*Math.cos(a),(z-rings/2)*step,R*Math.sin(a)));}
+    pts.forEach(p=>atom(p,COLORS.g,.13));
+    for(let z=0;z<rings;z++)for(let i=0;i<around;i++){let k=z*around+i;edge(pts[k],pts[z*around+(i+1)%around],'#7bdbb5',.022);if(z<rings-1)edge(pts[k],pts[(z+1)*around+i],'#7bdbb5',.022)}
+  }
+  function buildGraphite(){
+    const layers=5,N=8,M=6,a=.88,h=Math.sqrt(3)*a*.5;
+    for(let k=0;k<layers;k++){let pts=[],yy=(k-(layers-1)/2)*.67,off=(k%2)*.24;for(let y=0;y<M;y++)for(let x=0;x<N;x++){let ox=(y%2)*a*.5+off;pts.push(v3(x*a+ox-N*a*.5,yy,y*h-M*h*.5));}pts.forEach(p=>atom(p,COLORS.c,.13));for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)if(len(sub(pts[i],pts[j]))<a*1.06)edge(pts[i],pts[j],'#6f94b7',.02)}
+  }
+  function buildCrystal(){
+    const nx=clamp(+$('nx').value|0,1,8),ny=clamp(+$('ny').value|0,1,8),nz=clamp(+$('nz').value|0,1,8),sp=+$('spacing').value,bs=+$('basis').value;
+    const pts=[];for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)pts.push(v3((x-(nx-1)/2)*sp,(y-(ny-1)/2)*sp,(z-(nz-1)/2)*sp));
+    pts.forEach(p=>atom(p,COLORS.s,.11));
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)if(len(sub(pts[i],pts[j]))<sp*1.04)edge(pts[i],pts[j],'#7189a6',.018);
+    pts.forEach(p=>{let a=add(p,mul(v3(.25,0,.06),bs)),b=add(p,mul(v3(-.21,.16,0),bs));atom(a,COLORS.r,.17);atom(b,COLORS.y,.13);edge(a,b,'#d8ae42',.04)});
+  }
+  function buildCluster(){
+    for(let i=0;i<180;i++){let u=rand()*2-1,a=2*Math.PI*rand(),r=Math.cbrt(rand())*3,ss=Math.sqrt(1-u*u),p=v3(r*ss*Math.cos(a)*.62,r*u*.62,r*ss*Math.sin(a)*.62);atom(p,i%3===0?COLORS.y:(i%3===1?COLORS.r:COLORS.b),.07+rand()*.035);if(i%6===0)dot(p,palette[i%palette.length])}
+    for(let i=0;i<30;i++){let a=2*Math.PI*rand(),b=Math.acos(2*rand()-1),r=4+rand()*2;atom(v3(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a)),COLORS.w,.055,'outer');}
+  }
+  function buildAtom(){
+    const p=+$('protons').value|0,n=+$('neutrons').value|0,q=+$('quarks').value|0,total=Math.max(1,p+n);const nr=.72*Math.pow(total/12,.33);
+    for(let i=0;i<total;i++){let u=rand()*2-1,a=2*Math.PI*rand(),r=nr*Math.cbrt(rand()),ss=Math.sqrt(1-u*u);atom(v3(r*ss*Math.cos(a),r*u,r*ss*Math.sin(a)),i<p?COLORS.r:COLORS.s,.2,'nucleon')}
+    const er=2.55,e=Math.max(1,Math.min(20,p));for(let i=0;i<e;i++){let a=2*Math.PI*i/e;atom(v3(er*Math.cos(a),.3*Math.sin(2*a),er*Math.sin(a)),COLORS.b,.075,'electron')}
+    const quarkCenter=v3(3.4,0,-.4);for(let i=0;i<q;i++){let a=2*Math.PI*i/q,b=(i%6)/6*Math.PI,r=.35+rand()*.38;atom(add(quarkCenter,v3(r*Math.cos(a)*Math.sin(b+.4),r*Math.cos(b+.4),r*Math.sin(a)*Math.sin(b+.4))),palette[i%3+1],.075,'quark')}
+    edge(v3(.8,0,0),v3(2.9,0,-.4),'#6f819a',.015);
+  }
+
+  function build(){clear();kind=$('model').value;if(kind==='fullerene')buildFullerene();if(kind==='graphene')buildGraphene();if(kind==='nanotube')buildNanotube();if(kind==='graphite')buildGraphite();if(kind==='crystal')buildCrystal();if(kind==='cluster')buildCluster();if(kind==='atom')buildAtom();resetMolecules();updateInfo();}
+  function updateInfo(){
+    const d={
+      fullerene:['Fullerene — C₆₀','شبكة مغلقة من 60 ذرة كربون','العناصر: 60','الروابط: ~90','المقياس: 1×','V(r₁,…,rₙ) → Fᵢ = −∇ᵢV','تمثيل لبنية كربونية مغلقة؛ القوة والحركة ترتبطان بمبدأ F=ma.'],
+      graphene:['Graphene','صفحة ذرية بشبكة سداسية','ذرات: 63','شبكة: Hexagonal','2D','R=n₁a₁+n₂a₂ | Hψ=Eψ','هندسة الجرافين ترتبط بالبنية الإلكترونية الكمومية.'],
+      nanotube:['Carbon Nanotube','جرافين ملفوف حول محور','الحلقات: 20','ذرات/حلقة: 16','3D','Graphene → Cylinder','الالتفاف يغيّر الهندسة والبنية الإلكترونية.'],
+      graphite:['Graphite','طبقات متعددة من Graphene','الطبقات: 5','بنية طبقية','3D','E=E_in-plane+E_interlayer','تختلف قوة التآثر داخل الطبقات عن التآثر بين الطبقات.'],
+      crystal:['3D Crystal Structure','Lattice + Basis = Crystal','Lattice: 3D','Basis: 2','Unit Cell','R=n₁a₁+n₂a₂+n₃a₃','الشبكة تحدد التكرار، والـBasis تضيف الذرات التي تكوّن البلورة.'],
+      cluster:['Atomic / Particle Cluster','تجمع ثلاثي الأبعاد للجسيمات','المركز: ~180','خارجية: 30','محاكاة','mᵢr̈ᵢ=ΣⱼFᵢⱼ','تزداد أهمية الفيزياء الإحصائية والديناميكا الجزيئية مع عدد الجسيمات.'],
+      atom:['Atom → Nucleus → Quarks','سلم تعليمي من الذرة إلى مكونات البروتون','Protons: '+$('protons').value,'Neutrons: '+$('neutrons').value,'Quarks: '+$('quarks').value,'Hψ=Eψ | QCD','الكواركات هنا تمثيل بصري تعليمي وليست مدارات كلاسيكية ثابتة.']
+    }[kind];
+    $('title').textContent=d[0];$('subtitle').textContent=d[1];$('c1').textContent=d[2];$('c2').textContent=d[3];$('c3').textContent=d[4];$('formula').innerHTML=d[5];$('explain').textContent=d[6];
+    const cp=$('chargePattern')?.value||'none'; const cq=+$('chargeStrength')?.value||0;
+    const chargeText=cp==='positive'?('+'+cq.toFixed(2)):cp==='negative'?('−'+cq.toFixed(2)):cp==='dipole'?('+/− '+cq.toFixed(2)):cp==='quadrupole'?('++/−− '+cq.toFixed(2)):'محايد';
+    $('c5').textContent='الشحنة: '+chargeText;
+    $('c6').textContent='الجزيئات: '+molecules.length;
+    if($('modelValue')) $('modelValue').textContent=d[0];
+  }
+
+  function sphere(x,y,r,color,light){
+    const g=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.08,x,y,r);
+    g.addColorStop(0,'#ffffff');
+    g.addColorStop(.16,color);
+    g.addColorStop(.72,color);
+    g.addColorStop(1,'rgba(0,0,0,.78)');
+    ctx.globalAlpha=light;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  }
+  function drawLine(a,b,color,width,alpha){ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=Math.max(.5,width*180/(12/zoom));ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalAlpha=1}
+  function line3D(a,b,color,w){const A=project(a),B=project(b);if(!A||!B)return;drawLine(A,B,color,w,.78)}
+
+  function chargeMarker(pos,color,label){
+    const q=project(pos); if(q.depth<=0)return;
+    const base=Math.max(10,18*q.s/420);
+    const g=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,base*2.8);
+    g.addColorStop(0,color);g.addColorStop(.25,color+'cc');g.addColorStop(1,'transparent');
+    ctx.globalAlpha=.9;ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,base*2.8,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,base,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold '+Math.round(Math.max(14,base*1.7))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,q.x,q.y);
+  }
+
+  function drawField(pos,charge){
+    if(!$('showField').checked)return;
+    const sign=charge>=0?1:-1, color=charge>=0?'#ff6572':'#64b8ff';
+    const base=1.1;
+    for(let i=0;i<12;i++){
+      const a=2*Math.PI*i/12;
+      const start=add(pos,v3(Math.cos(a)*base,.35*Math.sin(i*1.7),Math.sin(a)*base));
+      const end=add(pos,v3(Math.cos(a)*2.05*sign,.62*Math.sin(i*1.7+1),Math.sin(a)*2.05*sign));
+      line3D(start,end,color,.012);
+    }
+  }
+
+  function drawMolecules(){
+    const items=[];
+    for(const m of molecules){
+      const atoms=m.atoms.map(a=>({a,p:moleculeAtomPosition(m,a),q:a.q}));
+      const bonds=[];
+      for(let i=0;i<atoms.length;i++)for(let j=i+1;j<atoms.length;j++){
+        if(len(sub(atoms[i].p,atoms[j].p))<1.35) bonds.push([atoms[i].p,atoms[j].p]);
+      }
+      for(const [a,b] of bonds){const A=project(a,pointPhase(a)+m.phase),B=project(b,pointPhase(b)+m.phase);if(A.depth>0&&B.depth>0){drawLine(A,B,'#b5c7dd',.018,.72);}}
+      for(const x of atoms){const q=project(x.p,pointPhase(x.p)+m.phase);if(q.depth>0)items.push({m,x,q});}
+    }
+    items.sort((a,b)=>b.q.depth-a.q.depth);
+    for(const it of items){
+      const light=.82+.12*Math.sin(t*2+it.m.phase);
+      const base=Math.max(3.5,it.x.a.r*it.q.s);
+      sphere(it.q.x,it.q.y,base,it.x.a.c,clamp(light,.3,1));
+      if($('showCharges').checked && Math.abs(it.x.q)>.05){
+        ctx.fillStyle=it.x.q>0?'#ffb5bd':'#a6d9ff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText(it.x.q>0?'+':'−',it.q.x,it.q.y-base-3);
+      }
+    }
+  }
+
+  function drawBackground(){
+    ctx.clearRect(0,0,W,H);
+    const grad=ctx.createRadialGradient(W*.5,H*.42,10,W*.5,H*.42,Math.max(W,H)*.7);grad.addColorStop(0,'#0b1730');grad.addColorStop(.5,'#040913');grad.addColorStop(1,'#02050b');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    if($('grid').checked){
+      ctx.save();ctx.globalAlpha=.34;ctx.strokeStyle='#263d59';ctx.lineWidth=1;
+      for(let i=-10;i<=10;i++){let p1=project(v3(i,-3.2,-10)),p2=project(v3(i,-3.2,10)),q1=project(v3(-10,-3.2,i)),q2=project(v3(10,-3.2,i));ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();ctx.beginPath();ctx.moveTo(q1.x,q1.y);ctx.lineTo(q2.x,q2.y);ctx.stroke();}ctx.restore();
+    }
+    if($('axes').checked){line3D(v3(0,0,0),v3(3,0,0),'#ff6b73',.03);line3D(v3(0,0,0),v3(0,3,0),'#67e39c',.03);line3D(v3(0,0,0),v3(0,0,3),'#66aaff',.03)}
+  }
+  function draw(){
+    drawBackground();
+    const charges=chargeSources.map(s=>({s,q:project(s.p)})).filter(x=>x.q.depth>0);
+    for(const x of charges){drawField(x.s.p,x.s.q);if($('showCharges').checked)chargeMarker(x.s.p,x.s.c,x.s.label);}
+    drawMolecules();
+    const projectedAtoms=world.map((m,i)=>{let q=project(m.p,pointPhase(m.p));return {...m,q,i}}).sort((a,b)=>b.q.depth-a.q.depth);
+    const projectedEdges=edges.map(e=>({e,A:project(e.a,pointPhase(e.a)),B:project(e.b,pointPhase(e.b))})).sort((a,b)=>((a.A.depth+a.B.depth)/2)-((b.A.depth+b.B.depth)/2));
+    if($('bonds').checked){for(const x of projectedEdges){const avg=clamp((x.A.q+x.B.q)*.05+0.75,.15,1);drawLine(x.A,x.B,x.e.color,x.e.w,avg)}}
+    for(const d of dots){const q=project(d.p,pointPhase(d.p)),pulseOn=$('pulse').checked,rr=0.045*q.s*(pulseOn?(1+.3*Math.sin(t*3+d.phase)):1);if(q.depth>0)sphere(q.x,q.y,Math.max(2,rr),d.color,.65)}
+    for(const m of projectedAtoms){if(m.q.depth<=0)continue;let base=m.r*m.q.s,light=clamp(.48+.32*(1-m.q.depth/18)+.2*(+$('light').value/3),.18,1);if(m.type==='outer')light*=.75;sphere(m.q.x,m.q.y,Math.max(2,base),m.color,light);}
+  }
+
+  function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){const tm=+$('time').value;t+=dt*tm;if($('auto').checked){yaw+=+$('ry').value*dt*.28;pitch=clamp(pitch+ +$('rx').value*dt*.08,-1.45,1.45);}if($('interaction').checked)updateMolecules(dt);}
+    draw(); requestAnimationFrame(tick);
+  }
+
+  function setLabels(){
+    $('rxv').textContent=(+$('rx').value).toFixed(2);$('ryv').textContent=(+$('ry').value).toFixed(2);$('rzv').textContent=(+$('rz').value).toFixed(2);$('tv').textContent=(+$('time').value).toFixed(2)+'×';$('scalev').textContent=(+$('scale').value).toFixed(2)+'×';$('radiusv').textContent=(+$('radius').value).toFixed(2);$('bondv').textContent=(+$('bond').value).toFixed(2);$('spacev').textContent=(+$('spacing').value).toFixed(2);$('lightv').textContent=(+$('light').value).toFixed(2);$('pv').textContent=$('protons').value;$('nv').textContent=$('neutrons').value;$('qv').textContent=$('quarks').value;$('ampv').textContent=(+$('amp').value).toFixed(2);$('freqv').textContent=(+$('freq').value).toFixed(1)+' Hz';$('c4').textContent=$('vibration').checked?'اهتزاز: '+(+$('freq').value).toFixed(1)+' Hz':'اهتزاز: متوقف';$('chargev').textContent=(+$('chargeStrength').value).toFixed(2);$('moleculeCountV').textContent=$('moleculeCount').value;$('kcv').textContent=(+$('coulombK').value).toFixed(2);$('molSpeedV').textContent=(+$('molSpeed').value).toFixed(2)+'×';$('dampV').textContent=(+$('damping').value).toFixed(3);$('moleculeTypeV').textContent=moleculeSpec($('moleculeType').value).name;const cp=$('chargePattern').value;$('c5').textContent='الشحنة: '+(cp==='positive'?'+':cp==='negative'?'−':cp==='dipole'?'+/−':cp==='quadrupole'?'++/−−':'محايد');$('c6').textContent='الجزيئات: '+molecules.length;
+  }
+  const rebuildIds=['model','bond','spacing','nx','ny','nz','basis','protons','neutrons','quarks'];
+  rebuildIds.forEach(id=>$(id).addEventListener('input',()=>{setLabels();build()}));
+  ['model','nx','ny','nz','basis','protons','neutrons','quarks'].forEach(id=>$(id).addEventListener('change',()=>{setLabels();build()}));
+  ['rx','ry','rz','time','scale','radius','light','amp','freq'].forEach(id=>$(id).addEventListener('input',()=>{setLabels();if(id==='radius')build();else draw()}));
+  $('rebuild').onclick=build;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'استئناف الحركة':'إيقاف الحركة'};
+  $('resetMolecules').onclick=()=>{rebuildCharges();resetMolecules();setLabels();draw()};
+  ['chargePattern','chargeStrength','interaction','showCharges','showField','coulombK','damping'].forEach(id=>$(id).addEventListener('input',()=>{rebuildCharges();setLabels();draw()}));
+  ['chargePattern','moleculeType','moleculeCount','coulombK','molSpeed','damping','interaction'].forEach(id=>$(id).addEventListener('change',()=>{rebuildCharges();setLabels();if(['moleculeType','moleculeCount'].includes(id))resetMolecules();draw()}));
+
+  ['bonds','grid','axes','auto','pulse','vibration','vibTarget','vibMode'].forEach(id=>$(id).addEventListener('change',draw));
+  setLabels();build();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

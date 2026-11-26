@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة كرة بمحور دوران ثلاثي الأبعاد</title>
+    <link rel="stylesheet" href="menu.css?v=12">
+    <style>
+         :root {
+            --bg: #07101d;
+            --panel: #0c1a2b;
+            --panel2: #10233a;
+            --line: #1e4266;
+            --text: #ecf6ff;
+            --muted: #93b4d2;
+            --accent: #22c55e;
+            --blue: #27a9ff;
+            --red: #ff526d;
+            --yellow: #ffc857;
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            color: var(--text);
+            background: radial-gradient(circle at 20% 10%, rgba(39, 169, 255, .12), transparent 30%), radial-gradient(circle at 90% 80%, rgba(34, 197, 94, .08), transparent 28%), var(--bg);
+            min-height: 100vh;
+        }
+        
+        .wrap {
+            max-width: 1250px;
+            margin: auto;
+            padding: 18px
+        }
+        
+        header {
+            padding: 20px 22px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(15, 37, 61, .96), rgba(8, 22, 38, .96));
+            box-shadow: 0 14px 40px rgba(0, 0, 0, .28);
+            margin-bottom: 16px;
+        }
+        
+        h1 {
+            margin: 0 0 7px;
+            font-size: clamp(23px, 3vw, 36px)
+        }
+        
+        .sub {
+            color: var(--muted);
+            margin: 0;
+            font-size: 15px
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 16px
+        }
+        
+        .card {
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: rgba(10, 26, 44, .92);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .2);
+        }
+        
+        .stage-card {
+            overflow: hidden;
+            position: relative
+        }
+        
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: linear-gradient(#06101e, #071425)
+        }
+        
+        .badge {
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            padding: 8px 12px;
+            border-radius: 11px;
+            background: rgba(5, 16, 29, .78);
+            border: 1px solid #1a3d5e;
+            color: #cde9ff;
+            font-size: 12px;
+            backdrop-filter: blur(6px)
+        }
+        
+        .controls {
+            padding: 17px
+        }
+        
+        .section {
+            padding-bottom: 17px;
+            margin-bottom: 17px;
+            border-bottom: 1px solid #16344f
+        }
+        
+        .section:last-child {
+            border-bottom: 0;
+            margin-bottom: 0;
+            padding-bottom: 0
+        }
+        
+        .section h2 {
+            font-size: 17px;
+            margin: 0 0 13px
+        }
+        
+        label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            color: #d9ecfb;
+            margin: 11px 0 7px
+        }
+        
+        .value {
+            font-weight: 700;
+            color: #fff;
+            background: #112c49;
+            padding: 3px 8px;
+            border-radius: 7px;
+            min-width: 58px;
+            text-align: center
+        }
+        
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--blue);
+            cursor: pointer
+        }
+        
+        .axis-row {
+            display: grid;
+            grid-template-columns: 34px 1fr 58px;
+            gap: 8px;
+            align-items: center;
+            margin: 9px 0
+        }
+        
+        .axis-tag {
+            font-weight: 800;
+            text-align: center
+        }
+        
+        .x {
+            color: var(--red)
+        }
+        
+        .y {
+            color: var(--accent)
+        }
+        
+        .z {
+            color: var(--blue)
+        }
+        
+        .axis-num {
+            background: #0a2038;
+            border: 1px solid #214a6e;
+            padding: 7px 6px;
+            border-radius: 8px;
+            text-align: center;
+            font-variant-numeric: tabular-nums
+        }
+        
+        select,
+        button {
+            width: 100%;
+            border: 1px solid #285575;
+            background: #0c233b;
+            color: var(--text);
+            padding: 10px 11px;
+            border-radius: 10px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        button:hover,
+        select:hover {
+            border-color: #3f82b2
+        }
+        
+        .btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+        
+        .primary {
+            background: linear-gradient(135deg, #0c8de8, #1764e9);
+            border: 0;
+            font-weight: 700
+        }
+        
+        .green {
+            background: linear-gradient(135deg, #0aab67, #0a7e55);
+            border: 0;
+            font-weight: 700
+        }
+        
+        .ghost {
+            background: #0b1b2e
+        }
+        
+        .presets {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px
+        }
+        
+        .preset {
+            font-size: 12px
+        }
+        
+        .toggles label {
+            justify-content: flex-start;
+            align-items: center;
+            gap: 9px;
+            margin: 10px 0
+        }
+        
+        .toggles input {
+            accent-color: var(--accent)
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px
+        }
+        
+        .stat {
+            padding: 10px;
+            border: 1px solid #183b58;
+            background: #091d31;
+            border-radius: 10px;
+            text-align: center
+        }
+        
+        .stat small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 5px
+        }
+        
+        .stat b {
+            font-size: 14px
+        }
+        
+        .formula {
+            padding: 11px;
+            border-radius: 10px;
+            background: #081a2c;
+            border: 1px solid #163a57;
+            color: #bdd9ed;
+            font-size: 12px;
+            line-height: 1.7
+        }
+        
+        .ring-preview {
+            height: 10px;
+            border-radius: 999px;
+            margin: 8px 0 12px;
+            background: linear-gradient(90deg, #ff4fcf 0%, #ff78db 25%, #ffffff 50%, #56e8ff 75%, #16cfff 100%);
+            box-shadow: 0 0 18px rgba(86, 232, 255, .18), 0 0 16px rgba(255, 79, 207, .14);
+            border: 1px solid rgba(255, 255, 255, .12)
+        }
+        
+        .mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+        
+        .mini-grid .field {
+            background: #091c30;
+            border: 1px solid #183c59;
+            border-radius: 10px;
+            padding: 8px
+        }
+        
+        .mini-grid .field label {
+            margin: 0 0 6px;
+            font-size: 11px
+        }
+        
+        .hint {
+            margin-top: 15px;
+            padding: 12px;
+            border: 1px dashed #2e648b;
+            border-radius: 11px;
+            color: #b9d8ef;
+            font-size: 12px;
+            line-height: 1.7
+        }
+        
+        footer {
+            color: #7595af;
+            text-align: center;
+            font-size: 11px;
+            padding: 12px
+        }
+        
+        @media (max-width:900px) {
+            .layout {
+                grid-template-columns: 1fr
+            }
+        }
+        
+        @media (max-width:600px) {
+            .wrap {
+                padding: 10px
+            }
+            header {
+                padding: 16px
+            }
+            .controls {
+                padding: 14px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <h1>⚽ محاكاة كرة بمحور دوران ثلاثي الأبعاد</h1>
+            <p class="sub">غيّر اتجاه محور الدوران في X وY وZ، واضبط سرعة الكرة وحجم الكرة المركزية بشكل مستقل، مع بقاء حيز الكرات الضوئية المحيطة ثابتاً.</p>
+        </header>
+
+        <div class="layout">
+            <section class="card stage-card">
+                <canvas id="scene" width="900" height="680"></canvas>
+                <div class="badge">المحور الأبيض = اتجاه الدوران • الشبكة = مرجع ثلاثي الأبعاد</div>
+            </section>
+
+            <aside class="card controls">
+                <div class="section">
+                    <h2>⚙️ سرعة الدوران الخاصة بالكرة</h2>
+                    <label><span>السرعة</span><span class="value" id="speedVal">2.0 دورة/ث</span></label>
+                    <input id="speed" type="range" min="-8" max="8" step="0.1" value="2">
+                    <div class="btns" style="margin-top:9px">
+                        <button class="ghost" data-speed="0.5">بطيئة</button>
+                        <button class="ghost" data-speed="2">متوسطة</button>
+                        <button class="ghost" data-speed="4">سريعة</button>
+                        <button class="ghost" data-speed="7">سريعة جداً</button>
+                    </div>
+                    <div class="formula">الإشارة الموجبة = دوران عكس عقارب الساعة حول اتجاه المحور، والسالبة تعكس الاتجاه.</div>
+                </div>
+
+                <div class="section">
+                    <h2>🧭 اتجاه محور الدوران</h2>
+                    <div class="axis-row"><span class="axis-tag x">X</span><input id="ax" type="range" min="-1" max="1" step="0.01" value="0.65"><span class="axis-num" id="axVal">0.65</span></div>
+                    <div class="axis-row"><span class="axis-tag y">Y</span><input id="ay" type="range" min="-1" max="1" step="0.01" value="-0.35"><span class="axis-num" id="ayVal">-0.35</span></div>
+                    <div class="axis-row"><span class="axis-tag z">Z</span><input id="az" type="range" min="-1" max="1" step="0.01" value="0.70"><span class="axis-num" id="azVal">0.70</span></div>
+                    <button id="randomAxis" class="ghost" style="margin-top:5px">🎲 اتجاه عشوائي للمحور</button>
+                </div>
+
+                <div class="section">
+                    <h2>🎛️ اتجاهات جاهزة</h2>
+                    <div class="presets">
+                        <button class="preset" data-axis="1,0,0">محور X</button>
+                        <button class="preset" data-axis="0,1,0">محور Y</button>
+                        <button class="preset" data-axis="0,0,1">محور Z</button>
+                        <button class="preset" data-axis="1,1,1">قطري 3D</button>
+                        <button class="preset" data-axis="1,-1,0.5">مائل</button>
+                        <button class="preset" data-axis="-0.4,0.7,1">عشوائي</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🌀 نمط واتجاه الدوران</h2>
+                    <label><span>الاتجاه</span><span class="value" id="directionVal">عكس عقارب الساعة</span></label>
+                    <select id="direction">
+          <option value="1">عكس عقارب الساعة</option>
+          <option value="-1">مع عقارب الساعة</option>
+          <option value="random">عشوائي</option>
+        </select>
+                    <div class="btns" style="margin-top:9px">
+                        <button id="randomSpin" class="primary">🎲 دوران عشوائي</button>
+                        <button id="randomAll" class="green">✨ عشوائية كاملة</button>
+                    </div>
+                    <div class="btns" style="margin-top:8px">
+                        <button id="randomAxisNow" class="ghost">🧭 محور عشوائي الآن</button>
+                        <button id="autoRandomAxis" class="ghost">🔄 تفعيل العشوائية</button>
+                    </div>
+
+                    <label>
+          <span>سرعة عشوائية المحور</span>
+          <span class="value" id="axisRandomSpeedVal">متوسطة</span>
+        </label>
+                    <input id="axisRandomSpeed" type="range" min="1" max="10" step="1" value="5">
+
+                    <label>
+          <span>زمن تغيير المحور</span>
+          <span class="value" id="axisIntervalVal">3.0 ث</span>
+        </label>
+                    <input id="axisInterval" type="range" min="0.2" max="10" step="0.1" value="3">
+
+                    <div class="presets" style="margin-top:9px">
+                        <button class="preset axis-speed-preset" data-axis-speed="1">🐢 بطيء جداً</button>
+                        <button class="preset axis-speed-preset" data-axis-speed="3">🚶 بطيء</button>
+                        <button class="preset axis-speed-preset" data-axis-speed="5">⚡ متوسط</button>
+                        <button class="preset axis-speed-preset" data-axis-speed="7">🚀 سريع</button>
+                        <button class="preset axis-speed-preset" data-axis-speed="10">💨 فائق</button>
+                    </div>
+                    <div class="formula">سرعة عشوائية المحور تحدد مدى سرعة انتقال الكرة من محور إلى محور آخر. القيمة الأعلى تعني تغيّرًا أسرع وأكثر حيوية.</div>
+                </div>
+
+                <div class="section">
+                    <h2>🔵 حجم الكرة المركزية</h2>
+                    <label><span>الحجم</span><span class="value" id="centerBallSizeVal">100%</span></label>
+                    <input id="centerBallSize" type="range" min="1" max="115" step="1" value="100">
+                    <div class="formula">يمكن تغيير حجم الكرة المركزية من 1% إلى 115% دون تغيير حيز أو مواقع أو كثافة الكرات الضوئية الملونة المحيطة.</div>
+                </div>
+
+                <div class="section">
+                    <h2>💫 الكرات الضوئية المحيطة</h2>
+                    <div class="ring-preview"></div>
+                    <label><span>عدد النقاط</span><span class="value" id="lightBallCountVal">700</span></label>
+                    <input id="lightBallCount" type="range" min="120" max="1800" step="20" value="700">
+
+                    <label><span>كثافة الكرات</span><span class="value" id="lightBallDensityVal">75%</span></label>
+                    <input id="lightBallDensity" type="range" min="20" max="100" step="1" value="75">
+
+                    <label><span>سماكة سحابة الكرات</span><span class="value" id="lightBallThicknessVal">42%</span></label>
+                    <input id="lightBallThickness" type="range" min="10" max="100" step="1" value="42">
+
+                    <label><span>تكثيف الكرات الخارجية</span><span class="value" id="lightBallOuterVal">82%</span></label>
+                    <input id="lightBallOuter" type="range" min="0" max="100" step="1" value="82">
+
+                    <div class="mini-grid">
+                        <div class="field">
+                            <label><span>الوردي أسفل المحور</span><span class="value" id="lightBallPinkVal">80%</span></label>
+                            <input id="lightBallPink" type="range" min="0" max="100" step="1" value="80">
+                        </div>
+                        <div class="field">
+                            <label><span>السماوي أعلى المحور</span><span class="value" id="lightBallCyanVal">88%</span></label>
+                            <input id="lightBallCyan" type="range" min="0" max="100" step="1" value="88">
+                        </div>
+                    </div>
+
+                    <label><span>سلسلة الألوان</span><span class="value" id="lightBallWhiteVal">50%</span></label>
+                    <input id="lightBallWhite" type="range" min="0" max="100" step="1" value="50">
+
+                    <div class="toggles">
+                        <label><input id="showLightBalls" type="checkbox" checked> إظهار الكرات الضوئية</label>
+                        <label><input id="lightBallGlow" type="checkbox" checked> توهج النقاط</label>
+                        <label><input id="lightBallAdaptive" type="checkbox" checked> تكثيف تلقائي حسب موقع النقطة</label>
+                    </div>
+
+                    <div class="formula">تتوزع كرات ضوئية صغيرة مستقلة في طبقات ثلاثية الأبعاد حول الكرة الرئيسية. يزداد عددها نحو الطبقات الخارجية، مع تكثيف الوردي أسفل المحور والسماوي أعلى المحور، بينما يملأ الأبيض المنطقة الانتقالية.</div>
+                </div>
+
+                <div class="section">
+                    <h2>👁️ العرض</h2>
+                    <div class="toggles">
+                        <label><input id="showAxis" type="checkbox" checked> إظهار محور الدوران</label>
+                        <label><input id="showGrid" type="checkbox" checked> إظهار شبكة 3D</label>
+                        <label><input id="showOrbit" type="checkbox" checked> إظهار حلقة الدوران</label>
+                        <label><input id="showLatLng" type="checkbox" checked> إظهار خطوط سطح الكرة</label>
+                        <label><input id="showHighlight" type="checkbox" checked> إظهار لمعان الكرة</label>
+                        <label><input id="showTrail" type="checkbox" checked> إظهار أثر الدوران</label>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="btns">
+                        <button id="toggle" class="primary">⏸ إيقاف</button>
+                        <button id="reset" class="green">↻ إعادة ضبط</button>
+                    </div>
+                    <div class="stats">
+                        <div class="stat"><small>المحور الموحّد</small><b id="normAxis">0.57, -0.31, 0.62</b></div>
+                        <div class="stat"><small>السرعة الزاوية</small><b id="omega">12.57 rad/s</b></div>
+                        <div class="stat"><small>الحالة</small><b id="status">يعمل</b></div>
+                    </div>
+                </div>
+
+                <div class="hint">
+                    💡 حرّك مؤشرات X/Y/Z معاً لتحصل على دوران حول أي محور في الفضاء. يمكنك أيضاً سحب داخل المشهد لتغيير زاوية الرؤية.
+                </div>
+            </aside>
+        </div>
+        <footer>ملف HTML مستقل — لا يحتاج إلى مكتبات خارجية.</footer>
+    </div>
+
+    <script>
+        (() => {
+            const canvas = document.getElementById('scene');
+            const ctx = canvas.getContext('2d');
+            const dpr = Math.max(1, Math.min(2, devicePixelRatio || 1));
+            let W = 900,
+                H = 680;
+            let running = true;
+            let angle = 0;
+            let camYaw = -0.65,
+                camPitch = 0.34,
+                zoom = 1;
+            let dragging = false,
+                px = 0,
+                py = 0;
+            let last = performance.now();
+            let spinSign = 1;
+            let randomSpinActive = false;
+            let trailAngle = 0;
+            let ballPattern = 0;
+
+            let lightBallSeed = 731927;
+            let lightBalls = [];
+
+            let autoRandomAxis = false;
+            let axisTimer = 3;
+            let axisClock = 0;
+            let axisRandomSpeed = 5;
+            let axisFrom = {
+                x: .65,
+                y: -.35,
+                z: .70
+            };
+            let axisTo = {
+                x: .65,
+                y: -.35,
+                z: .70
+            };
+
+            const $ = id => document.getElementById(id);
+            const speed = $('speed'),
+                ax = $('ax'),
+                ay = $('ay'),
+                az = $('az');
+            const centerBallSize = $('centerBallSize');
+            const lightBallCount = $('lightBallCount'),
+                lightBallDensity = $('lightBallDensity'),
+                lightBallThickness = $('lightBallThickness');
+            const lightBallOuter = $('lightBallOuter'),
+                lightBallPink = $('lightBallPink'),
+                lightBallCyan = $('lightBallCyan'),
+                lightBallWhite = $('lightBallWhite');
+
+            function resize() {
+                const cssW = canvas.clientWidth || 900;
+                const cssH = Math.max(520, Math.round(cssW * 0.76));
+                canvas.width = Math.round(cssW * dpr);
+                canvas.height = Math.round(cssH * dpr);
+                W = cssW;
+                H = cssH;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            addEventListener('resize', resize);
+            resize();
+
+            function axis() {
+                let x = +ax.value,
+                    y = +ay.value,
+                    z = +az.value;
+                const n = Math.hypot(x, y, z) || 1;
+                const sliderAxis = {
+                    x: x / n,
+                    y: y / n,
+                    z: z / n
+                };
+
+                if (!autoRandomAxis) return sliderAxis;
+
+                const transitionDuration = Math.max(0.18, 1.25 - (axisRandomSpeed - 1) * 0.10);
+                const t = Math.min(1, axisClock / transitionDuration);
+                const e = t * t * (3 - 2 * t);
+                const a = axisFrom,
+                    b = axisTo;
+                const rx = a.x + (b.x - a.x) * e;
+                const ry = a.y + (b.y - a.y) * e;
+                const rz = a.z + (b.z - a.z) * e;
+                const rn = Math.hypot(rx, ry, rz) || 1;
+                return {
+                    x: rx / rn,
+                    y: ry / rn,
+                    z: rz / rn
+                };
+            }
+
+            function updateLabels() {
+                $('speedVal').textContent = `${(+speed.value).toFixed(1)} دورة/ث`;
+                $('axVal').textContent = (+ax.value).toFixed(2);
+                $('ayVal').textContent = (+ay.value).toFixed(2);
+                $('azVal').textContent = (+az.value).toFixed(2);
+                const a = axis();
+                $('normAxis').textContent = `${a.x.toFixed(2)}, ${a.y.toFixed(2)}, ${a.z.toFixed(2)}`;
+                $('omega').textContent = `${(Math.abs(+speed.value)*2*Math.PI).toFixed(2)} rad/s`;
+            }
+            [speed, ax, ay, az].forEach(e => e.addEventListener('input', updateLabels));
+            centerBallSize.addEventListener('input', updateCenterBallSizeUI);
+            [lightBallCount, lightBallDensity, lightBallThickness, lightBallOuter, lightBallPink, lightBallCyan, lightBallWhite].forEach(e => e.addEventListener('input', updateLightBallUI));
+
+            function updateCenterBallSizeUI() {
+                $('centerBallSizeVal').textContent = Number(centerBallSize.value).toFixed(0) + '%';
+            }
+
+            function updateLightBallUI() {
+                $('lightBallCountVal').textContent = Number(lightBallCount.value).toLocaleString('ar-DZ');
+                $('lightBallDensityVal').textContent = lightBallDensity.value + '%';
+                $('lightBallThicknessVal').textContent = lightBallThickness.value + '%';
+                $('lightBallOuterVal').textContent = lightBallOuter.value + '%';
+                $('lightBallPinkVal').textContent = lightBallPink.value + '%';
+                $('lightBallCyanVal').textContent = lightBallCyan.value + '%';
+                $('lightBallWhiteVal').textContent = lightBallWhite.value + '%';
+                rebuildLightBalls();
+            }
+
+            function updateDirectionLabel() {
+                const val = $('direction').value;
+                let txt = val === 'random' ? 'عشوائي' : (spinSign > 0 ? 'عكس عقارب الساعة' : 'مع عقارب الساعة');
+                $('directionVal').textContent = txt;
+            }
+
+            function setRandomAxis() {
+                const r = () => Math.random() * 2 - 1;
+                let x = r(),
+                    y = r(),
+                    z = r();
+                if (Math.hypot(x, y, z) < 0.15) {
+                    x = 0.7;
+                    y = -0.4;
+                    z = 0.8;
+                }
+                ax.value = x.toFixed(2);
+                ay.value = y.toFixed(2);
+                az.value = z.toFixed(2);
+            }
+
+            function randomizeSpin() {
+                spinSign = Math.random() < 0.5 ? -1 : 1;
+                randomSpinActive = true;
+                $('direction').value = 'random';
+                speed.value = (0.5 + Math.random() * 7.5).toFixed(1);
+                ballPattern = Math.floor(Math.random() * 4);
+                lightBallSeed = Math.floor(Math.random() * 0xffffffff);
+                rebuildLightBalls();
+                angle = Math.random() * Math.PI * 2;
+                updateLabels();
+                updateDirectionLabel();
+            }
+
+            function randomizeAll() {
+                autoRandomAxis = true;
+                axisClock = axisTimer;
+                setRandomAxis();
+                randomizeSpin();
+                camYaw = -Math.PI + Math.random() * Math.PI * 2;
+                camPitch = -0.9 + Math.random() * 1.7;
+                zoom = 0.8 + Math.random() * 0.7;
+            }
+
+            function getSliderAxis() {
+                let x = +ax.value,
+                    y = +ay.value,
+                    z = +az.value;
+                const n = Math.hypot(x, y, z) || 1;
+                return {
+                    x: x / n,
+                    y: y / n,
+                    z: z / n
+                };
+            }
+
+            function rng(seed) {
+                let x = seed >>> 0;
+                return function() {
+                    x = (x * 1664525 + 1013904223) >>> 0;
+                    return x / 4294967296;
+                };
+            }
+
+            function rebuildLightBalls() {
+                const count = Number(lightBallCount.value);
+                const random = rng(lightBallSeed);
+                lightBalls = new Array(count);
+
+                // Points live in a volumetric spherical shell around the main ball.
+                // The radial bias favors the outer layers, while the axial coordinate
+                // controls the pink/cyan concentration relative to the current rotation axis.
+                for (let i = 0; i < count; i++) {
+                    const azimuth = random() * Math.PI * 2;
+                    const z0 = random() * 2 - 1;
+                    const radial = Math.sqrt(Math.max(0, 1 - z0 * z0));
+
+                    const jitter = (random() - .5);
+                    const shell = Math.pow(random(), 0.42); // outer layers receive more balls
+                    const radius = 1.14 + shell * 0.58;
+
+                    lightBalls[i] = {
+                        azimuth,
+                        z0,
+                        radial,
+                        radius,
+                        jitter,
+                        size: 0.62 + random() * 1.55,
+                        twinkle: random() * Math.PI * 2,
+                        phase: random(),
+                        orbitSpeed: 0.018 + random() * 0.035
+                    };
+                }
+            }
+
+            function lightBallValues() {
+                return {
+                    density: Number(lightBallDensity.value) / 100,
+                    thickness: Number(lightBallThickness.value) / 100,
+                    outer: Number(lightBallOuter.value) / 100,
+                    pink: Number(lightBallPink.value) / 100,
+                    cyan: Number(lightBallCyan.value) / 100,
+                    white: Number(lightBallWhite.value) / 100
+                };
+            }
+
+            function lightBallColorFor(axial, vals, phase) {
+                // axial is -1 at the lower end of the rotation axis and +1 at the upper end.
+                const lower = Math.max(0, Math.min(1, (-axial + 1) * 0.5));
+                const upper = Math.max(0, Math.min(1, (axial + 1) * 0.5));
+                const middle = Math.max(0, 1 - Math.abs(axial) * 1.65);
+
+                const pinkW = vals.pink * (0.18 + 1.15 * lower * lower);
+                const cyanW = vals.cyan * (0.18 + 1.15 * upper * upper);
+                const whiteW = vals.white * (0.10 + 1.35 * middle);
+
+                const sum = pinkW + cyanW + whiteW + 1e-6;
+                // Stable pseudo-random selection: prevents colors from flickering every frame.
+                const x = Math.abs(Math.sin(phase * 12.9898) * 43758.5453) % 1;
+                const t = x * sum;
+
+                if (t < pinkW) return {
+                    color: 'rgba(255,82,210,.95)',
+                    glow: '#ff52d2'
+                };
+                if (t < pinkW + cyanW) return {
+                    color: 'rgba(70,228,255,.96)',
+                    glow: '#46e4ff'
+                };
+                return {
+                    color: 'rgba(255,255,255,.97)',
+                    glow: '#ffffff'
+                };
+            }
+
+            function drawLightBalls(k) {
+                if (!$('showLightBalls').checked) return;
+                if (!lightBalls.length) rebuildLightBalls();
+
+                const vals = lightBallValues();
+                const [u, v] = basisFromAxis(k);
+                const centerX = W * .5,
+                    centerY = H * .51,
+                    baseScale = 105 * zoom;
+                const thickness = 0.28 + vals.thickness * 0.72;
+
+                const now = performance.now() * 0.001;
+                const points = [];
+
+                for (let i = 0; i < lightBalls.length; i++) {
+                    const b = lightBalls[i];
+
+                    if (Math.random() > vals.density) continue;
+
+                    // More mass toward the outer edge, with controllable thickness.
+                    const shellBias = Math.pow(
+                        b.radius - 1.14,
+                        Math.max(0.35, 1.55 - vals.outer * 1.15)
+                    );
+                    const radius = 1.14 + Math.min(0.58, shellBias * 0.92 * thickness + (b.radius - 1.14) * 0.14);
+
+                    // Slowly orbit around the main axis.
+                    const a = b.azimuth + angle * b.orbitSpeed + Math.sin(now * .45 + b.twinkle) * 0.02;
+
+                    // Axial wobble gives the cloud volume rather than a flat ring.
+                    const axial = Math.max(-1, Math.min(1,
+                        b.z0 +
+                        Math.sin(a * 2.7 + b.twinkle + angle * .05) * 0.028 * thickness
+                    ));
+
+                    const perp = Math.sqrt(Math.max(0, 1 - axial * axial));
+
+                    const local = {
+                        x: u.x * (Math.cos(a) * perp * radius) + v.x * (Math.sin(a) * perp * radius) + k.x * (axial * radius),
+                        y: u.y * (Math.cos(a) * perp * radius) + v.y * (Math.sin(a) * perp * radius) + k.y * (axial * radius),
+                        z: u.z * (Math.cos(a) * perp * radius) + v.z * (Math.sin(a) * perp * radius) + k.z * (axial * radius)
+                    };
+
+                    const q = project(view(local), centerX, centerY, baseScale);
+                    const depth = Math.max(0.55, Math.min(1.45, q.s));
+
+                    // Outer layers become brighter and slightly larger.
+                    const radial01 = Math.max(0, Math.min(1, (radius - 1.14) / 0.58));
+                    const edgeBoost = 0.50 + radial01 * (0.55 + vals.outer * 0.95);
+                    const alpha = Math.min(1, 0.30 + 0.62 * edgeBoost);
+
+                    const color = lightBallColorFor(axial, vals, b.phase * 7.3 + b.twinkle);
+                    const twinkle = 0.84 + 0.16 * Math.sin(now * (1.7 + b.phase * 1.9) + b.twinkle);
+                    const size = (b.size * depth) * (0.76 + 0.24 * twinkle) * (0.88 + 0.18 * edgeBoost);
+
+                    points.push({
+                        q,
+                        b,
+                        alpha,
+                        color,
+                        size,
+                        depthValue: view(local).z,
+                        axial,
+                        radial01
+                    });
+                }
+
+                // Back-to-front ordering makes the surrounding balls read as 3D.
+                points.sort((a, b) => a.q.s - b.q.s);
+
+                ctx.save();
+
+                for (const item of points) {
+                    const x = item.q.x,
+                        y = item.q.y;
+                    const size = Math.max(0.65, item.size);
+                    const glowRadius = Math.max(4.5, size * 4.8);
+
+                    ctx.globalAlpha = Math.max(.07, Math.min(1, item.alpha));
+
+                    if ($('lightBallGlow').checked) {
+                        const g = ctx.createRadialGradient(x, y, 0, x, y, glowRadius);
+                        g.addColorStop(0, item.color.glow + 'ef');
+                        g.addColorStop(.18, item.color.glow + 'a0');
+                        g.addColorStop(.48, item.color.glow + '32');
+                        g.addColorStop(1, item.color.glow + '00');
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Small spherical highlight so each particle reads as a tiny glowing ball.
+                    const ballGrad = ctx.createRadialGradient(
+                        x - size * .33, y - size * .34, size * .08,
+                        x + size * .12, y + size * .16, size
+                    );
+                    ballGrad.addColorStop(0, 'rgba(255,255,255,1)');
+                    ballGrad.addColorStop(.16, item.color.glow);
+                    ballGrad.addColorStop(.60, item.color.color);
+                    ballGrad.addColorStop(1, 'rgba(0,0,0,.15)');
+
+                    ctx.fillStyle = ballGrad;
+                    ctx.beginPath();
+                    ctx.arc(x, y, size, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Tiny core spark.
+                    ctx.fillStyle = 'rgba(255,255,255,.9)';
+                    ctx.beginPath();
+                    ctx.arc(x - size * .25, y - size * .27, Math.max(.35, size * .18), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            function chooseRandomAxis() {
+                const r = () => Math.random() * 2 - 1;
+                let x = r(),
+                    y = r(),
+                    z = r();
+                while (Math.hypot(x, y, z) < 0.18) {
+                    x = r();
+                    y = r();
+                    z = r();
+                }
+                const n = Math.hypot(x, y, z);
+                return {
+                    x: x / n,
+                    y: y / n,
+                    z: z / n
+                };
+            }
+
+            function setAxisSliders(a) {
+                ax.value = a.x.toFixed(2);
+                ay.value = a.y.toFixed(2);
+                az.value = a.z.toFixed(2);
+            }
+
+            function startNewRandomAxis() {
+                axisFrom = axis();
+                axisTo = chooseRandomAxis();
+                // Avoid an almost-identical next axis.
+                let attempts = 0;
+                while (
+                    Math.abs(axisFrom.x * axisTo.x + axisFrom.y * axisTo.y + axisFrom.z * axisTo.z) > 0.92 &&
+                    attempts < 10
+                ) {
+                    axisTo = chooseRandomAxis();
+                    attempts++;
+                }
+                axisClock = 0;
+                // Keep the controls synchronized with the target axis.
+                setAxisSliders(axisTo);
+                ballPattern = Math.floor(Math.random() * 4);
+                updateLabels();
+            }
+
+            function updateAxisRandomUI() {
+                const sec = Number($('axisInterval').value);
+                axisRandomSpeed = Number($('axisRandomSpeed').value);
+
+                const speedNames = {
+                    1: 'بطيئة جداً',
+                    2: 'بطيئة',
+                    3: 'بطيئة',
+                    4: 'متوسطة',
+                    5: 'متوسطة',
+                    6: 'سريعة',
+                    7: 'سريعة',
+                    8: 'سريعة جداً',
+                    9: 'فائقة',
+                    10: 'فائقة جداً'
+                };
+
+                $('axisIntervalVal').textContent = sec.toFixed(1) + ' ث';
+                $('axisRandomSpeedVal').textContent = speedNames[axisRandomSpeed] || axisRandomSpeed;
+                $('autoRandomAxis').textContent = autoRandomAxis ? '⏹ إيقاف العشوائية' : '🔄 تفعيل العشوائية';
+                $('autoRandomAxis').classList.toggle('green', autoRandomAxis);
+            }
+
+
+            $('axisInterval').addEventListener('input', () => {
+                axisTimer = Number($('axisInterval').value);
+                updateAxisRandomUI();
+            });
+
+            $('axisRandomSpeed').addEventListener('input', () => {
+                axisRandomSpeed = Number($('axisRandomSpeed').value);
+                updateAxisRandomUI();
+            });
+
+            document.querySelectorAll('.axis-speed-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const level = Number(btn.dataset.axisSpeed);
+                    $('axisRandomSpeed').value = level;
+
+                    // Map the speed level to a practical axis-switch interval.
+                    // Level 1: slow, level 10: very fast.
+                    const interval = 10.2 - (level - 1) * (10.0 / 9.0);
+                    $('axisInterval').value = Math.max(.2, interval.toFixed(1));
+                    axisTimer = Number($('axisInterval').value);
+                    axisRandomSpeed = level;
+                    updateAxisRandomUI();
+
+                    // Start random motion immediately when a preset is selected.
+                    autoRandomAxis = true;
+                    axisClock = axisTimer;
+                    updateAxisRandomUI();
+                });
+            });
+
+            $('randomAxisNow').onclick = () => {
+                autoRandomAxis = true;
+                axisTimer = Number($('axisInterval').value);
+                startNewRandomAxis();
+                updateAxisRandomUI();
+            };
+
+            $('autoRandomAxis').onclick = () => {
+                autoRandomAxis = !autoRandomAxis;
+                axisTimer = Number($('axisInterval').value);
+                if (autoRandomAxis) {
+                    axisClock = axisTimer; // trigger a new axis immediately
+                } else {
+                    const a = axis();
+                    axisFrom = a;
+                    axisTo = a;
+                    setAxisSliders(a);
+                    updateLabels();
+                }
+                updateAxisRandomUI();
+            };
+
+            updateAxisRandomUI();
+
+            $('direction').addEventListener('change', () => {
+                const val = $('direction').value;
+                if (val === 'random') {
+                    spinSign = Math.random() < 0.5 ? -1 : 1;
+                    randomSpinActive = true;
+                } else {
+                    spinSign = Number(val);
+                    randomSpinActive = false;
+                }
+                updateDirectionLabel();
+            });
+
+            $('randomSpin').onclick = () => randomizeSpin();
+            $('randomAll').onclick = () => randomizeAll();
+
+            updateLabels();
+            updateCenterBallSizeUI();
+            updateLightBallUI();
+            updateDirectionLabel();
+
+            document.querySelectorAll('[data-speed]').forEach(b => {
+                b.onclick = () => {
+                    speed.value = b.dataset.speed;
+                    updateLabels();
+                };
+            });
+            document.querySelectorAll('[data-axis]').forEach(b => {
+                b.onclick = () => {
+                    const [x, y, z] = b.dataset.axis.split(',').map(Number);
+                    ax.value = x;
+                    ay.value = y;
+                    az.value = z;
+                    updateLabels();
+                };
+            });
+            $('randomAxis').onclick = () => {
+                const r = () => Math.random() * 2 - 1;
+                ax.value = r().toFixed(2);
+                ay.value = r().toFixed(2);
+                az.value = r().toFixed(2);
+                updateLabels();
+            };
+            $('toggle').onclick = () => {
+                running = !running;
+                $('toggle').textContent = running ? '⏸ إيقاف' : '▶ تشغيل';
+                $('status').textContent = running ? 'يعمل' : 'متوقف';
+            };
+            $('reset').onclick = () => {
+                speed.value = 2;
+                ax.value = .65;
+                ay.value = -.35;
+                az.value = .7;
+                $('direction').value = '1';
+                spinSign = 1;
+                randomSpinActive = false;
+                autoRandomAxis = false;
+                axisClock = 0;
+                axisTimer = 3;
+                axisRandomSpeed = 5;
+                $('axisRandomSpeed').value = 5;
+                axisFrom = {
+                    x: .65,
+                    y: -.35,
+                    z: .70
+                };
+                axisTo = axisFrom;
+                angle = 0;
+                camYaw = -.65;
+                camPitch = .34;
+                zoom = 1;
+                running = true;
+                trailAngle = 0;
+                centerBallSize.value = 100;
+                lightBallCount.value = 700;
+                lightBallDensity.value = 75;
+                lightBallThickness.value = 42;
+                lightBallOuter.value = 82;
+                lightBallPink.value = 80;
+                lightBallCyan.value = 88;
+                lightBallWhite.value = 50;
+                lightBallSeed = 731927;
+                rebuildLightBalls();
+                $('axisInterval').value = 3;
+                $('axisRandomSpeed').value = 5;
+                $('toggle').textContent = '⏸ إيقاف';
+                $('status').textContent = 'يعمل';
+                updateLabels();
+                updateCenterBallSizeUI();
+                updateDirectionLabel();
+                updateAxisRandomUI();
+            };
+
+            canvas.addEventListener('pointerdown', e => {
+                dragging = true;
+                px = e.clientX;
+                py = e.clientY;
+                canvas.setPointerCapture(e.pointerId);
+            });
+            canvas.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                camYaw += (e.clientX - px) * 0.008;
+                camPitch += (e.clientY - py) * 0.008;
+                camPitch = Math.max(-1.25, Math.min(1.25, camPitch));
+                px = e.clientX;
+                py = e.clientY;
+            });
+            canvas.addEventListener('pointerup', () => dragging = false);
+            canvas.addEventListener('wheel', e => {
+                e.preventDefault();
+                zoom *= Math.exp(-e.deltaY * 0.001);
+                zoom = Math.max(.65, Math.min(1.7, zoom));
+            }, {
+                passive: false
+            });
+
+            function rotAround(v, k, t) {
+                const c = Math.cos(t),
+                    s = Math.sin(t);
+                const dot = v.x * k.x + v.y * k.y + v.z * k.z;
+                return {
+                    x: v.x * c + (k.y * v.z - k.z * v.y) * s + k.x * dot * (1 - c),
+                    y: v.y * c + (k.z * v.x - k.x * v.z) * s + k.y * dot * (1 - c),
+                    z: v.z * c + (k.x * v.y - k.y * v.x) * s + k.z * dot * (1 - c)
+                };
+            }
+
+            function view(v) {
+                // yaw around Z, then pitch around X in camera space
+                const cy = Math.cos(camYaw),
+                    sy = Math.sin(camYaw);
+                let x = v.x * cy - v.y * sy,
+                    y = v.x * sy + v.y * cy,
+                    z = v.z;
+                const cp = Math.cos(camPitch),
+                    sp = Math.sin(camPitch);
+                const yy = y * cp - z * sp,
+                    zz = y * sp + z * cp;
+                return {
+                    x,
+                    y: yy,
+                    z: zz
+                };
+            }
+
+            function project(v, cx, cy, scale) {
+                const dist = 5.8;
+                const f = dist / (dist - v.z);
+                return {
+                    x: cx + v.x * scale * f,
+                    y: cy - v.y * scale * f,
+                    s: f
+                };
+            }
+
+            function line3(a, b, style = 'rgba(75,139,189,.18)', lw = 1) {
+                const A = project(view(a), W * .5, H * .51, 95 * zoom),
+                    B = project(view(b), W * .5, H * .51, 95 * zoom);
+                ctx.strokeStyle = style;
+                ctx.lineWidth = lw;
+                ctx.beginPath();
+                ctx.moveTo(A.x, A.y);
+                ctx.lineTo(B.x, B.y);
+                ctx.stroke();
+            }
+
+            function drawGrid() {
+                if (!$('showGrid').checked) return;
+                for (let i = -5; i <= 5; i++) {
+                    line3({
+                        x: i,
+                        y: -5,
+                        z: -1.5
+                    }, {
+                        x: i,
+                        y: 5,
+                        z: -1.5
+                    });
+                    line3({
+                        x: -5,
+                        y: i,
+                        z: -1.5
+                    }, {
+                        x: 5,
+                        y: i,
+                        z: -1.5
+                    });
+                    line3({
+                        x: i,
+                        y: -5,
+                        z: -1.5
+                    }, {
+                        x: i,
+                        y: -5,
+                        z: 4
+                    });
+                    line3({
+                        x: -5,
+                        y: i,
+                        z: -1.5
+                    }, {
+                        x: -5,
+                        y: i,
+                        z: 4
+                    });
+                }
+                // top horizontal plane
+                for (let i = -5; i <= 5; i++) line3({
+                    x: i,
+                    y: -5,
+                    z: 4
+                }, {
+                    x: i,
+                    y: 5,
+                    z: 4
+                });
+                for (let i = -5; i <= 5; i++) line3({
+                    x: -5,
+                    y: i,
+                    z: 4
+                }, {
+                    x: 5,
+                    y: i,
+                    z: 4
+                });
+            }
+
+            function drawAxes() {
+                const O = {
+                    x: 0,
+                    y: 0,
+                    z: 0
+                };
+                [
+                    ['x', {
+                        x: 2.1,
+                        y: 0,
+                        z: 0
+                    }],
+                    ['y', {
+                        x: 0,
+                        y: 2.1,
+                        z: 0
+                    }],
+                    ['z', {
+                        x: 0,
+                        y: 0,
+                        z: 2.1
+                    }]
+                ].forEach(([n, p], i) => {
+                    const a = project(view(O), W * .5, H * .51, 95 * zoom);
+                    const b = project(view(p), W * .5, H * .51, 95 * zoom);
+                    ctx.strokeStyle = ['#ff526d', '#22c55e', '#27a9ff'][i];
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                    ctx.fillStyle = ctx.strokeStyle;
+                    ctx.font = 'bold 14px Tahoma';
+                    ctx.fillText(n.toUpperCase(), b.x + 6, b.y - 4);
+                });
+            }
+
+            function basisFromAxis(k) {
+                const ref = Math.abs(k.z) < .9 ? {
+                    x: 0,
+                    y: 0,
+                    z: 1
+                } : {
+                    x: 0,
+                    y: 1,
+                    z: 0
+                };
+                // u = normalized cross(ref,k)
+                let ux = ref.y * k.z - ref.z * k.y,
+                    uy = ref.z * k.x - ref.x * k.z,
+                    uz = ref.x * k.y - ref.y * k.x;
+                const n = Math.hypot(ux, uy, uz) || 1;
+                ux /= n;
+                uy /= n;
+                uz /= n;
+                const v = {
+                    x: k.y * uz - k.z * uy,
+                    y: k.z * ux - k.x * uz,
+                    z: k.x * uy - k.y * ux
+                };
+                return [{
+                    x: ux,
+                    y: uy,
+                    z: uz
+                }, v];
+            }
+
+            function drawOrbit(k) {
+                if (!$('showOrbit').checked) return;
+                const [u, v] = basisFromAxis(k);
+                ctx.strokeStyle = 'rgba(39,169,255,.75)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let i = 0; i <= 120; i++) {
+                    const t = i / 120 * Math.PI * 2;
+                    const p = {
+                        x: u.x * Math.cos(t) + v.x * Math.sin(t),
+                        y: u.y * Math.cos(t) + v.y * Math.sin(t),
+                        z: u.z * Math.cos(t) + v.z * Math.sin(t)
+                    };
+                    const q = project(view(p), W * .5, H * .51, 104 * zoom);
+                    if (i === 0) ctx.moveTo(q.x, q.y);
+                    else ctx.lineTo(q.x, q.y);
+                }
+                ctx.stroke();
+            }
+
+            function drawAxis(k) {
+                if (!$('showAxis').checked) return;
+                const A = {
+                        x: -k.x * 3.1,
+                        y: -k.y * 3.1,
+                        z: -k.z * 3.1
+                    },
+                    B = {
+                        x: k.x * 3.1,
+                        y: k.y * 3.1,
+                        z: k.z * 3.1
+                    };
+                line3(A, B, 'rgba(235,248,255,.78)', 3);
+                const p = project(view(B), W * .5, H * .51, 95 * zoom);
+                ctx.fillStyle = '#eaf6ff';
+                ctx.font = 'bold 14px Tahoma';
+                ctx.fillText('محور الدوران', p.x + 8, p.y - 8);
+            }
+
+            function spherePoint(lat, lon) {
+                const cl = Math.cos(lat),
+                    sl = Math.sin(lat);
+                const cp = Math.cos(lon),
+                    sp = Math.sin(lon);
+                // longitude and latitude in local sphere coordinates
+                return {
+                    x: cl * cp,
+                    y: sl,
+                    z: cl * sp
+                };
+            }
+
+            function drawSphere(k) {
+                const grid = [];
+                // Apply sphere's rotation to all surface sample points.
+                for (let li = -5; li <= 5; li++) {
+                    const lat = (li / 5) * (Math.PI / 2);
+                    const pts = [];
+                    for (let j = 0; j <= 72; j++) {
+                        const p = spherePoint(lat, j / 72 * Math.PI * 2);
+                        pts.push(rotAround(p, k, angle));
+                    }
+                    grid.push(pts);
+                }
+                // Longitudes
+                for (let j = 0; j < 18; j++) {
+                    const lon = j / 18 * Math.PI * 2;
+                    const pts = [];
+                    for (let i = 0; i <= 30; i++) {
+                        const lat = -Math.PI / 2 + i / 30 * Math.PI;
+                        const p = rotAround(spherePoint(lat, lon), k, angle);
+                        pts.push(p);
+                    }
+                    grid.push(pts);
+                }
+
+                // Sphere surface shading and disk
+                const c = project(view({
+                    x: 0,
+                    y: 0,
+                    z: 0
+                }), W * .5, H * .51, 105 * zoom);
+                const centerScale = Number(centerBallSize.value) / 100;
+                const R = 108 * zoom * centerScale;
+
+                // Base ball: layered shading gives a more spherical, glossy appearance.
+                const grad = ctx.createRadialGradient(c.x - 36 * zoom, c.y - 42 * zoom, 7 * zoom, c.x + 14 * zoom, c.y + 18 * zoom, R);
+                if (ballPattern === 0) {
+                    grad.addColorStop(0, '#ffffff');
+                    grad.addColorStop(.08, '#8de8ff');
+                    grad.addColorStop(.28, '#20bfff');
+                    grad.addColorStop(.58, '#1c73e8');
+                    grad.addColorStop(.84, '#3926a7');
+                    grad.addColorStop(1, '#100832');
+                } else if (ballPattern === 1) {
+                    grad.addColorStop(0, '#fff7dd');
+                    grad.addColorStop(.10, '#ffd86a');
+                    grad.addColorStop(.35, '#ff9f2e');
+                    grad.addColorStop(.65, '#e94466');
+                    grad.addColorStop(.86, '#681b68');
+                    grad.addColorStop(1, '#180b2b');
+                } else if (ballPattern === 2) {
+                    grad.addColorStop(0, '#eaffef');
+                    grad.addColorStop(.10, '#62f59b');
+                    grad.addColorStop(.35, '#1bc66c');
+                    grad.addColorStop(.67, '#0e6ca8');
+                    grad.addColorStop(.86, '#073657');
+                    grad.addColorStop(1, '#041522');
+                } else {
+                    grad.addColorStop(0, '#ffffff');
+                    grad.addColorStop(.12, '#ffc9f4');
+                    grad.addColorStop(.34, '#ff5ad8');
+                    grad.addColorStop(.64, '#8a42f4');
+                    grad.addColorStop(.84, '#292069');
+                    grad.addColorStop(1, '#0d0827');
+                }
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, R, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Subtle curved bands / seams that visually track the rotation.
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, R - .5, 0, Math.PI * 2);
+                ctx.clip();
+                for (let band = -2; band <= 2; band++) {
+                    const yy = c.y + band * R * .25;
+                    ctx.strokeStyle = 'rgba(255,255,255,.11)';
+                    ctx.lineWidth = Math.max(1, 2 * zoom);
+                    ctx.beginPath();
+                    for (let s = -1; s <= 1; s += .04) {
+                        const xx = c.x + s * R * 1.15;
+                        const curve = yy + Math.sin(s * 4.2 + angle * .85 + band) * R * .075;
+                        if (s === -1) ctx.moveTo(xx, curve);
+                        else ctx.lineTo(xx, curve);
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                if ($('showHighlight').checked) {
+                    const hg = ctx.createRadialGradient(c.x - 38 * zoom, c.y - 47 * zoom, 1, c.x - 24 * zoom, c.y - 31 * zoom, 46 * zoom);
+                    hg.addColorStop(0, 'rgba(255,255,255,.92)');
+                    hg.addColorStop(.18, 'rgba(255,255,255,.38)');
+                    hg.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, R, 0, Math.PI * 2);
+                    ctx.fillStyle = hg;
+                    ctx.fill();
+
+                    ctx.fillStyle = 'rgba(255,255,255,.55)';
+                    ctx.beginPath();
+                    ctx.ellipse(c.x - 40 * zoom, c.y - 45 * zoom, 11 * zoom, 18 * zoom, -.35, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Thin rim makes the edge clearer on dark backgrounds.
+                ctx.strokeStyle = 'rgba(180,235,255,.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, R, 0, Math.PI * 2);
+                ctx.stroke();
+
+                if ($('showLatLng').checked) {
+                    ctx.save();
+                    ctx.globalAlpha = .23;
+                    ctx.lineWidth = 1;
+                    grid.forEach((pts, idx) => {
+                        ctx.beginPath();
+                        pts.forEach((p, i) => {
+                            const q = project(view(p), W * .5, H * .51, 105 * zoom);
+                            if (i === 0) ctx.moveTo(q.x, q.y);
+                            else ctx.lineTo(q.x, q.y);
+                        });
+                        ctx.strokeStyle = idx < 11 ? '#bdeaff' : '#fff';
+                        ctx.stroke();
+                    });
+                    ctx.restore();
+                }
+
+                // Rotating triangular marker on the sphere
+                const markerBase = {
+                    x: .74,
+                    y: .18,
+                    z: .52
+                };
+                const m = rotAround(markerBase, k, angle);
+                const mq = project(view(m), W * .5, H * .51, 108 * zoom);
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(mq.x, mq.y, 5.5 * zoom, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,.9)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(mq.x, mq.y, 11 * zoom, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = ballPattern === 1 ? '#ffec72' : ballPattern === 2 ? '#69ffad' : '#62ddff';
+                ctx.beginPath();
+                ctx.arc(mq.x, mq.y, 2.5 * zoom, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function drawArrowOnOrbit(k) {
+                if (!$('showOrbit').checked) return;
+                const [u, v] = basisFromAxis(k);
+                const t = .8 * (+speed.value >= 0 ? 1 : -1);
+                const p1 = {
+                    x: u.x * Math.cos(t) + v.x * Math.sin(t),
+                    y: u.y * Math.cos(t) + v.y * Math.sin(t),
+                    z: u.z * Math.cos(t) + v.z * Math.sin(t)
+                };
+                const p2 = {
+                    x: u.x * Math.cos(t + .12) + v.x * Math.sin(t + .12),
+                    y: u.y * Math.cos(t + .12) + v.y * Math.sin(t + .12),
+                    z: u.z * Math.cos(t + .12) + v.z * Math.sin(t + .12)
+                };
+                const A = project(view(p1), W * .5, H * .51, 105 * zoom),
+                    B = project(view(p2), W * .5, H * .51, 105 * zoom);
+                const ang = Math.atan2(B.y - A.y, B.x - A.x);
+                ctx.fillStyle = '#ffc857';
+                ctx.beginPath();
+                ctx.moveTo(B.x, B.y);
+                ctx.lineTo(B.x - 12 * Math.cos(ang - .5), B.y - 12 * Math.sin(ang - .5));
+                ctx.lineTo(B.x - 12 * Math.cos(ang + .5), B.y - 12 * Math.sin(ang + .5));
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            function frame(t) {
+                const dt = Math.min(.05, (t - last) / 1000);
+                last = t;
+                if (running) {
+                    const magnitude = Math.abs(+speed.value);
+                    const dir = randomSpinActive ? spinSign : spinSign;
+                    angle += magnitude * dir * 2 * Math.PI * dt;
+                    trailAngle = angle;
+                }
+
+                if (autoRandomAxis && running) {
+                    axisClock += dt;
+                    axisTimer = Number($('axisInterval').value);
+                    if (axisClock >= axisTimer) {
+                        startNewRandomAxis();
+                    }
+                }
+
+                ctx.clearRect(0, 0, W, H);
+                // soft center glow
+                const bg = ctx.createRadialGradient(W * .5, H * .5, 10, W * .5, H * .5, Math.max(W, H) * .55);
+                bg.addColorStop(0, 'rgba(16,59,94,.18)');
+                bg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                drawGrid();
+                drawAxes();
+                const k = axis();
+                drawOrbit(k);
+                drawAxis(k);
+
+                if ($('showTrail').checked) {
+                    const [u, v] = basisFromAxis(k);
+                    ctx.save();
+                    for (let q = 1; q <= 7; q++) {
+                        const t = trailAngle - q * 0.12 * spinSign;
+                        const p = {
+                            x: u.x * Math.cos(t) + v.x * Math.sin(t),
+                            y: u.y * Math.cos(t) + v.y * Math.sin(t),
+                            z: u.z * Math.cos(t) + v.z * Math.sin(t)
+                        };
+                        const qp = project(view(p), W * .5, H * .51, 105 * zoom);
+                        ctx.globalAlpha = (8 - q) / 55;
+                        ctx.fillStyle = '#ffc857';
+                        ctx.beginPath();
+                        ctx.arc(qp.x, qp.y, Math.max(1, 5 - q * .45) * zoom, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                drawSphere(k);
+                drawLightBalls(k);
+                drawArrowOnOrbit(k);
+
+                // Center label
+                const c = project(view({
+                    x: 0,
+                    y: 0,
+                    z: 0
+                }), W * .5, H * .51, 105 * zoom);
+                ctx.fillStyle = 'rgba(234,246,255,.9)';
+                ctx.font = '12px Tahoma';
+                const signedSpeed = (Math.abs(+speed.value) * spinSign).toFixed(1);
+                ctx.fillText(`${signedSpeed} دورة/ث`, Math.max(10, c.x - 48), Math.min(H - 12, c.y + 132 * zoom));
+                ctx.fillStyle = 'rgba(190,230,255,.72)';
+                ctx.fillText(`حجم الكرة: ${Number(centerBallSize.value).toFixed(0)}%`, Math.max(10, c.x - 48), Math.min(H - 30, c.y + 149 * zoom));
+                if (autoRandomAxis) {
+                    ctx.fillStyle = 'rgba(190,230,255,.72)';
+                    ctx.fillText(`عشوائية المحور: ${axisRandomSpeed}/10`, Math.max(10, c.x - 70), Math.min(H - 30, c.y + 151 * zoom));
+                }
+
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        })();
+    </script>
+    <script src="menu.js?v=7"></script>
+</body>
+
+</html>
