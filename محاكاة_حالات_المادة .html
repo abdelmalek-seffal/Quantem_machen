@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>محاكاة حالات المادة — 3D</title>
+    <link rel="stylesheet" href="menu.css?v=12">
+    <style>
+         :root {
+            --bg: #07111f;
+            --panel: rgba(9, 20, 35, .88);
+            --line: rgba(255, 255, 255, .12);
+            --text: #eef6ff;
+            --muted: #9fb2c8;
+            --accent: #4cc9f0;
+            --accent2: #8b5cf6;
+            --good: #42d392;
+            --warn: #ffca5f;
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            font-family: Inter, Arial, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at 50% 35%, #12243b 0%, var(--bg) 58%);
+            color: var(--text)
+        }
+        
+        canvas {
+            display: block
+        }
+        
+        #app {
+            position: fixed;
+            inset: 0
+        }
+        
+        .panel {
+            position: absolute;
+            z-index: 10;
+            top: 16px;
+            right: 16px;
+            width: min(380px, calc(100vw - 32px));
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--panel);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+            backdrop-filter: blur(14px);
+        }
+        
+        h1 {
+            font-size: 20px;
+            margin: 0 0 5px;
+            font-weight: 800
+        }
+        
+        .sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 15px
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px
+        }
+        
+        .field {
+            margin-bottom: 12px
+        }
+        
+        .field.full {
+            grid-column: 1/-1
+        }
+        
+        label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: #c9d8e9;
+            margin-bottom: 7px
+        }
+        
+        select,
+        input[type=range],
+        button {
+            width: 100%;
+            font: inherit;
+            border-radius: 11px;
+            border: 1px solid var(--line)
+        }
+        
+        select {
+            background: #0d1a2c;
+            color: #fff;
+            padding: 10px 12px;
+            outline: none
+        }
+        
+        input[type=range] {
+            accent-color: var(--accent);
+            cursor: pointer
+        }
+        
+        .value {
+            color: var(--accent);
+            font-weight: 800;
+            white-space: nowrap
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 6px
+        }
+        
+        button {
+            padding: 10px;
+            background: #10223a;
+            color: #eaf5ff;
+            cursor: pointer;
+            transition: .2s
+        }
+        
+        button:hover {
+            background: #17314f;
+            transform: translateY(-1px)
+        }
+        
+        button.primary {
+            background: linear-gradient(135deg, #168aad, #4361ee);
+            border-color: transparent
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .045);
+            margin: 4px 0 12px
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--good);
+            box-shadow: 0 0 18px currentColor
+        }
+        
+        .state {
+            font-size: 18px;
+            font-weight: 800
+        }
+        
+        .badge {
+            font-size: 11px;
+            color: var(--muted);
+            margin-right: auto
+        }
+        
+        .info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px
+        }
+        
+        .card {
+            padding: 9px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .035)
+        }
+        
+        .card .k {
+            font-size: 10px;
+            color: var(--muted)
+        }
+        
+        .card .v {
+            margin-top: 3px;
+            font-weight: 700;
+            font-size: 13px
+        }
+        
+        .legend {
+            position: absolute;
+            z-index: 9;
+            left: 16px;
+            bottom: 16px;
+            padding: 10px 13px;
+            border-radius: 13px;
+            border: 1px solid var(--line);
+            background: rgba(7, 17, 31, .65);
+            font-size: 11px;
+            color: var(--muted);
+            backdrop-filter: blur(10px)
+        }
+        
+        .hint {
+            position: absolute;
+            z-index: 9;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            color: #c5d7ea;
+            font-size: 11px;
+            opacity: .85
+        }
+        
+        @media (max-width:700px) {
+            .panel {
+                right: 10px;
+                width: calc(100vw - 20px);
+                padding: 14px
+            }
+            .hint {
+                display: none
+            }
+            .legend {
+                left: 10px;
+                bottom: 10px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+
+    <section class="panel">
+        <h1>محاكاة حالات المادة ثلاثية الأبعاد</h1>
+        <div class="sub">نموذج تعليمي تفاعلي يوضح ترتيب الجسيمات وحركتها مع تغيّر درجة الحرارة.</div>
+
+        <div class="field">
+            <label>المادة <span id="materialHint" class="value"></span></label>
+            <select id="mat"></select>
+        </div>
+
+        <div class="status">
+            <span id="dot" class="dot"></span>
+            <span id="stateName" class="state">—</span>
+            <span id="stateBadge" class="badge">—</span>
+        </div>
+
+        <div class="grid">
+            <div class="field full">
+                <label>درجة الحرارة <span id="tempValue" class="value">25 °C</span></label>
+                <input id="temp" type="range" min="-250" max="3500" step="0.1" value="25">
+            </div>
+
+            <div class="field">
+                <label>سرعة الحركة <span id="speedValue" class="value">1.0×</span></label>
+                <input id="speed" type="range" min="0" max="3" step="0.05" value="1">
+            </div>
+
+            <div class="field">
+                <label>عدد الجسيمات <span id="countValue" class="value">300</span></label>
+                <input id="count" type="range" min="60" max="900" step="20" value="300">
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button id="pause" class="primary">إيقاف</button>
+            <button id="reset">إعادة ضبط</button>
+            <button id="random">عشوائي</button>
+        </div>
+
+        <div id="info" class="info"></div>
+    </section>
+
+    <div class="legend">🖱️ اسحب للدوران • عجلة الفأرة للتقريب/الإبعاد • 3D</div>
+    <div class="hint">تُحدَّث حركة الجسيمات باستمرار وفق الحالة والحرارة.</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160/build/three.min.js"></script>
+    <script>
+        "use strict";
+
+        const materials = {
+            "الماء": {
+                color: 0x4fc3f7,
+                melting: 0,
+                boiling: 100,
+                density: "0.917 → 1 → 0.0006",
+                solidName: "ثلج",
+                liquidName: "ماء",
+                gasName: "بخار",
+                particleSize: .18,
+                note: "مثال تعليمي؛ القيم تخص ضغطًا قريبًا من الضغط الجوي."
+            },
+            "الحديد": {
+                color: 0xb6bcc5,
+                melting: 1538,
+                boiling: 2862,
+                density: "7.87",
+                solidName: "حديد صلب",
+                liquidName: "حديد منصهر",
+                gasName: "بخار الحديد",
+                particleSize: .19,
+                note: "درجات الانصهار والغليان بالدرجة المئوية."
+            },
+            "الزئبق": {
+                color: 0xd2d5dc,
+                melting: -38.83,
+                boiling: 356.7,
+                density: "13.53",
+                solidName: "زئبق متجمد",
+                liquidName: "زئبق",
+                gasName: "بخار الزئبق",
+                particleSize: .17,
+                note: "درجات التحول عند ضغط قريب من الضغط الجوي."
+            },
+            "اليود": {
+                color: 0x9b59ff,
+                melting: 113.7,
+                boiling: 184.3,
+                density: "4.93",
+                solidName: "بلورات اليود",
+                liquidName: "يود سائل",
+                gasName: "بخار اليود",
+                particleSize: .18,
+                note: "اللون البنفسجي يظهر بشكل مبسط في النموذج."
+            },
+            "ثاني أكسيد الكربون": {
+                color: 0xf4f7fa,
+                melting: -78.5,
+                boiling: -56.6,
+                density: "1.98",
+                solidName: "ثلج جاف",
+                liquidName: "CO₂ سائل مضغوط",
+                gasName: "CO₂",
+                particleSize: .17,
+                note: "التحول يعتمد على الضغط؛ النموذج يركّز على الفكرة البصرية."
+            }
+        };
+
+        const mat = document.getElementById("mat");
+        const temp = document.getElementById("temp");
+        const speedInput = document.getElementById("speed");
+        const countInput = document.getElementById("count");
+        const tempValue = document.getElementById("tempValue");
+        const speedValue = document.getElementById("speedValue");
+        const countValue = document.getElementById("countValue");
+        const stateName = document.getElementById("stateName");
+        const stateBadge = document.getElementById("stateBadge");
+        const materialHint = document.getElementById("materialHint");
+        const info = document.getElementById("info");
+        const pauseBtn = document.getElementById("pause");
+        const dot = document.getElementById("dot");
+
+        Object.keys(materials).forEach(name => mat.add(new Option(name, name)));
+
+        if (typeof THREE === "undefined") {
+            document.body.innerHTML = '<div style="padding:30px;font-family:Arial;color:white;background:#07111f;height:100vh">تعذر تحميل مكتبة Three.js. تحقق من اتصال الإنترنت ثم أعد فتح الملف.</div>';
+            throw new Error("Three.js failed to load");
+        }
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0x07111f, 18, 52);
+
+        const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, .1, 100);
+        camera.position.set(0, 2.4, 22);
+
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true
+        });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        document.getElementById("app").appendChild(renderer.domElement);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const ambient = new THREE.AmbientLight(0xffffff, .95);
+        scene.add(ambient);
+        const key = new THREE.DirectionalLight(0xffffff, 1.6);
+        key.position.set(7, 10, 10);
+        scene.add(key);
+        const rim = new THREE.PointLight(0x5bd6ff, 18, 45);
+        rim.position.set(-8, 4, 7);
+        scene.add(rim);
+
+        const floor = new THREE.Mesh(
+            new THREE.CircleGeometry(15, 64),
+            new THREE.MeshBasicMaterial({
+                color: 0x0d1c2d,
+                transparent: true,
+                opacity: .34,
+                side: THREE.DoubleSide
+            })
+        );
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -6.5;
+        scene.add(floor);
+
+        const particleGeometry = new THREE.SphereGeometry(1, 12, 10);
+        let particles = [];
+        let paused = false;
+        let currentState = "solid";
+        let lastTime = performance.now();
+        let targetPositions = [];
+        let velocities = [];
+        let transitionStrength = 1;
+
+        function rand(min, max) {
+            return min + Math.random() * (max - min);
+        }
+
+        function clamp(v, a, b) {
+            return Math.max(a, Math.min(b, v));
+        }
+
+        function stateFor(T, M) {
+            if (T < M.melting) return "solid";
+            if (T < M.boiling) return "liquid";
+            return "gas";
+        }
+
+        function targetFor(i, state, count) {
+            if (state === "solid") {
+                const columns = Math.ceil(Math.cbrt(count));
+                const layers = Math.ceil(count / (columns * columns));
+                const x = (i % columns) - (columns - 1) / 2;
+                const y = (Math.floor(i / columns) % columns) - (columns - 1) / 2;
+                const z = Math.floor(i / (columns * columns)) - (layers - 1) / 2;
+                return new THREE.Vector3(x * .72, y * .72, z * .72);
+            }
+            if (state === "liquid") {
+                return new THREE.Vector3(
+                    rand(-4.8, 4.8),
+                    rand(-2.8, 3.0),
+                    rand(-4.8, 4.8)
+                );
+            }
+            return new THREE.Vector3(
+                rand(-10.5, 10.5),
+                rand(-6.1, 6.1),
+                rand(-10.5, 10.5)
+            );
+        }
+
+        function makeParticle(M) {
+            const mat = new THREE.MeshStandardMaterial({
+                color: M.color,
+                roughness: .32,
+                metalness: .08,
+                emissive: M.color,
+                emissiveIntensity: .05
+            });
+            const mesh = new THREE.Mesh(particleGeometry, mat);
+            mesh.scale.setScalar(M.particleSize);
+            group.add(mesh);
+            return mesh;
+        }
+
+        function rebuildParticles() {
+            const M = materials[mat.value];
+            const desired = +countInput.value;
+            while (particles.length < desired) {
+                const p = makeParticle(M);
+                particles.push(p);
+                targetPositions.push(new THREE.Vector3());
+                velocities.push(new THREE.Vector3());
+            }
+            while (particles.length > desired) {
+                const p = particles.pop();
+                group.remove(p);
+                p.material.dispose();
+                targetPositions.pop();
+                velocities.pop();
+            }
+            particles.forEach((p, i) => {
+                p.material.color.setHex(M.color);
+                p.material.emissive.setHex(M.color);
+                p.scale.setScalar(M.particleSize);
+                p.userData.phase = Math.random() * Math.PI * 2;
+                p.userData.seed = Math.random();
+            });
+            setTargets(true);
+        }
+
+        function setTargets(force = false) {
+            const M = materials[mat.value];
+            const count = particles.length;
+            targetPositions = targetPositions.map((_, i) => targetFor(i, currentState, count));
+            particles.forEach((p, i) => {
+                const t = targetPositions[i];
+                if (force && currentState === "solid") {
+                    p.position.copy(t);
+                }
+                velocities[i].set(rand(-.03, .03), rand(-.03, .03), rand(-.03, .03));
+            });
+            transitionStrength = 0;
+        }
+
+        function updateUI() {
+            const M = materials[mat.value];
+            const T = +temp.value;
+            currentState = stateFor(T, M);
+
+            tempValue.textContent = `${fmt(T)} °C`;
+            speedValue.textContent = `${(+speedInput.value).toFixed(2)}×`;
+            countValue.textContent = particles.length;
+            materialHint.textContent = `${M.melting} → ${M.boiling} °C`;
+
+            const isSolid = currentState === "solid",
+                isLiquid = currentState === "liquid";
+            const label = isSolid ? M.solidName : isLiquid ? M.liquidName : M.gasName;
+            const badge = isSolid ? "ترابط وترتيب مرتفع" : isLiquid ? "حركة وتدفق متوسط" : "تباعد وحركة عالية";
+
+            stateName.textContent = label;
+            stateBadge.textContent = badge;
+            dot.style.color = currentState === "solid" ? "#42d392" : currentState === "liquid" ? "#ffca5f" : "#ff6b9a";
+
+            info.innerHTML = `
+    <div class="card"><div class="k">درجة الانصهار</div><div class="v">${fmt(M.melting)} °C</div></div>
+    <div class="card"><div class="k">درجة الغليان</div><div class="v">${fmt(M.boiling)} °C</div></div>
+    <div class="card"><div class="k">الكثافة</div><div class="v">${M.density}</div></div>
+    <div class="card"><div class="k">عدد الجسيمات</div><div class="v">${particles.length}</div></div>
+    <div class="card" style="grid-column:1/-1"><div class="k">ملاحظة</div><div class="v">${M.note}</div></div>
+  `;
+        }
+
+        function fmt(v) {
+            return Number.isInteger(v) ? v.toString() : (+v).toFixed(2).replace(/\.00$/, "");
+        }
+
+        function applyMaterial() {
+            rebuildParticles();
+            updateUI();
+        }
+
+        mat.addEventListener("change", applyMaterial);
+        countInput.addEventListener("input", () => {
+            rebuildParticles();
+            updateUI();
+        });
+        temp.addEventListener("input", () => {
+            const old = currentState;
+            const M = materials[mat.value];
+            currentState = stateFor(+temp.value, M);
+            updateUI();
+            if (old !== currentState) setTargets(false);
+        });
+        speedInput.addEventListener("input", updateUI);
+
+        pauseBtn.addEventListener("click", () => {
+            paused = !paused;
+            pauseBtn.textContent = paused ? "تشغيل" : "إيقاف";
+            pauseBtn.classList.toggle("primary", !paused);
+        });
+        document.getElementById("reset").addEventListener("click", () => {
+            temp.value = 25;
+            speedInput.value = 1;
+            countInput.value = 300;
+            paused = false;
+            pauseBtn.textContent = "إيقاف";
+            pauseBtn.classList.add("primary");
+            applyMaterial();
+        });
+        document.getElementById("random").addEventListener("click", () => {
+            const names = Object.keys(materials);
+            mat.value = names[Math.floor(Math.random() * names.length)];
+            const M = materials[mat.value];
+            temp.value = rand(-100, Math.max(120, M.boiling + 200));
+            speedInput.value = rand(.35, 2.5).toFixed(2);
+            applyMaterial();
+        });
+
+        /* سلوك الكاميرا: سحب + عجلة فأرة */
+        let dragging = false,
+            lastX = 0,
+            lastY = 0,
+            yaw = 0.0,
+            pitch = .0,
+            distance = 22;
+        renderer.domElement.addEventListener("pointerdown", e => {
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            renderer.domElement.setPointerCapture(e.pointerId);
+        });
+        renderer.domElement.addEventListener("pointermove", e => {
+            if (!dragging) return;
+            yaw -= (e.clientX - lastX) * .006;
+            pitch = clamp(pitch - (e.clientY - lastY) * .005, -.9, .9);
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        renderer.domElement.addEventListener("pointerup", () => dragging = false);
+        renderer.domElement.addEventListener("pointercancel", () => dragging = false);
+        renderer.domElement.addEventListener("wheel", e => {
+            e.preventDefault();
+            distance = clamp(distance + e.deltaY * .01, 11, 38);
+        }, {
+            passive: false
+        });
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min(.035, (now - lastTime) / 1000);
+            lastTime = now;
+
+            camera.position.set(
+                Math.sin(yaw) * distance,
+                2.2 + Math.sin(pitch) * 8,
+                Math.cos(yaw) * distance
+            );
+            camera.lookAt(0, 0, 0);
+
+            if (!paused) {
+                transitionStrength = Math.min(1, transitionStrength + dt * 1.2);
+                const speed = +speedInput.value;
+                const T = +temp.value;
+                const M = materials[mat.value];
+
+                particles.forEach((p, i) => {
+                    const target = targetPositions[i];
+                    const phase = p.userData.phase;
+                    const seed = p.userData.seed;
+
+                    if (currentState === "solid") {
+                        const vibration = (.03 + .015 * Math.abs(T - M.melting + 1) / (Math.abs(M.boiling - M.melting) + 10)) * (0.3 + speed);
+                        p.position.x += Math.sin(now * .004 * (1 + seed) + phase) * vibration * dt * 30;
+                        p.position.y += Math.cos(now * .005 * (1 + seed) + phase) * vibration * dt * 30;
+                        p.position.z += Math.sin(now * .003 * (1 + seed) + phase) * vibration * dt * 30;
+                        p.position.lerp(target, .07);
+                    } else if (currentState === "liquid") {
+                        const flow = .35 + speed * .8;
+                        const liquidTargetY = target.y + Math.sin(now * .0007 + phase) * .7;
+                        const liquidTarget = new THREE.Vector3(target.x, liquidTargetY, target.z);
+                        p.position.lerp(liquidTarget, .018 + speed * .012);
+                        p.position.x += Math.sin(now * .0012 * flow + phase) * .035 * speed;
+                        p.position.z += Math.cos(now * .0010 * flow + phase) * .035 * speed;
+                    } else {
+                        const flow = .45 + speed * 1.15;
+                        p.position.lerp(target, .005 + speed * .004);
+                        p.position.x += Math.sin(now * .0011 * flow + phase) * .04 * speed + velocities[i].x * speed;
+                        p.position.y += Math.cos(now * .0013 * flow + phase) * .04 * speed + velocities[i].y * speed;
+                        p.position.z += Math.sin(now * .0009 * flow + phase) * .04 * speed + velocities[i].z * speed;
+                        ["x", "y", "z"].forEach(axis => {
+                            if (Math.abs(p.position[axis]) > (axis === "y" ? 6.2 : 10.7)) velocities[i][axis] *= -1;
+                        });
+                    }
+                });
+            }
+
+            group.rotation.y += dt * (0.035 + +speedInput.value * .022);
+            renderer.render(scene, camera);
+        }
+
+        addEventListener("resize", () => {
+            camera.aspect = innerWidth / innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(innerWidth, innerHeight);
+        });
+
+        mat.value = "الماء";
+        applyMaterial();
+        animate(performance.now());
+    </script>
+    <script src="menu.js?v=7"></script>
+</body>
+
+</html>

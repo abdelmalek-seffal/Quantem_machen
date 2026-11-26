@@ -1,0 +1,333 @@
+/* Navigation commune du laboratoire quantique */
+
+:root {
+    --qnav-bg: rgba(6, 14, 28, .88);
+    --qnav-line: rgba(125, 211, 252, .22);
+    --qnav-text: #eaf6ff;
+    --qnav-muted: #9bb3ca;
+    --qnav-accent: #56d6ff;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    --qnav-bg: rgba(255, 255, 255, .96);
+    --qnav-line: #d5deea;
+    --qnav-text: #1e293b;
+    --qnav-muted: #526174;
+    --qnav-accent: #0284c7;
+    --bg: #f2f5f9;
+    --panel: #ffffff;
+    --panel2: #edf2f7;
+    --line: #cbd5e1;
+    --text: #1e293b;
+    --txt: #1e293b;
+    --muted: #526174;
+    --card: #ffffff;
+    --card2: #f8fafc;
+    --border: rgba(30, 41, 59, .16);
+    --border-hi: rgba(2, 132, 199, .5);
+    --cell: #ffffff;
+}
+
+html[data-theme="light"] body {
+    color: #1e293b !important;
+    background: linear-gradient(145deg, #f8fafc, #e8eef5) !important;
+}
+
+html[data-theme="light"] body :is(header, .card, .cardHead, .panel, .controlBox, .fieldPanel, .field, .stat, .note, .info div, .legend span, .legend > div, .experiment, .state, .grid, .cell, .control, .dialog, .settings, .badge) {
+    color: #243247 !important;
+    background: #ffffff !important;
+    border-color: #d1dbe7 !important;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .07) !important;
+}
+
+html[data-theme="light"] body :is(.box, .box-head, .box-title, .speed-info, .num-badge, .menu-options, .menu-btn, .status, #app) {
+    color: #243247 !important;
+    background: #ffffff !important;
+    border-color: #d1dbe7 !important;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .07) !important;
+}
+
+html[data-theme="light"] body .mode-icon {
+    color: #155e75 !important;
+    background: #e0f2fe !important;
+}
+
+html[data-theme="light"] body :is(h1, h2, h3, h4, p, label, small, .subtitle, .sub, .muted, .help, .fieldTarget, .field small, .stat span, .cellLabel, .section-head span) {
+    color: #334155 !important;
+}
+
+html[data-theme="light"] body h1 {
+    color: #1e293b !important;
+    background: none !important;
+    -webkit-text-fill-color: #1e293b !important;
+}
+
+html[data-theme="light"] body :is(.box-title, .num-badge, #speedDisplay, .desc, .info strong, .control label, .hint) {
+    color: #334155 !important;
+}
+
+html[data-theme="light"] body :is(button, select, textarea, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])):not(.quantum-nav__language):not(.quantum-nav__toggle):not(.quantum-nav__theme) {
+    color: #1e293b !important;
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] body input[type="range"] {
+    accent-color: #0284c7;
+}
+
+html[data-theme="light"] body a:not(.quantum-nav__links a):not(.experiment) {
+    color: #0369a1;
+}
+
+.quantum-nav {
+    position: fixed;
+    inset: 14px 18px auto;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-height: 54px;
+    padding: 8px 12px 8px 18px;
+    direction: ltr;
+    color: var(--qnav-text);
+    background: var(--qnav-bg);
+    border: 1px solid var(--qnav-line);
+    border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .28);
+    backdrop-filter: blur(18px);
+    font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+.quantum-nav__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--qnav-text);
+    text-decoration: none;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.quantum-nav__mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: #06111f;
+    background: linear-gradient(135deg, #56d6ff, #79f2bd);
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.quantum-nav__links {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+}
+
+.quantum-nav__links a {
+    display: block;
+    padding: 9px 11px;
+    color: var(--qnav-muted);
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    white-space: nowrap;
+    transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.quantum-nav__links a:hover,
+.quantum-nav__links a[aria-current="page"] {
+    color: var(--qnav-text);
+    background: rgba(86, 214, 255, .13);
+}
+
+.quantum-nav__links a:hover {
+    transform: translateY(-1px);
+}
+
+.quantum-nav__links.is-open {
+    position: absolute;
+    inset: calc(100% + 7px) 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: min(70vh, 520px);
+    overflow: auto;
+    padding: 8px;
+    background: rgba(6, 14, 28, .96);
+    border: 1px solid var(--qnav-line);
+    border-radius: 13px;
+}
+
+:root[data-theme="light"] .quantum-nav__links.is-open {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .16);
+}
+
+:root[data-theme="light"] .quantum-nav__links.is-open a {
+    color: #334155;
+}
+
+:root[data-theme="light"] .quantum-nav__links.is-open a:hover,
+:root[data-theme="light"] .quantum-nav__links.is-open a[aria-current="page"] {
+    color: #075985;
+    background: #e0f2fe;
+}
+
+body:has(.quantum-nav) .wrap {
+    padding-top: 84px;
+}
+
+body:has(#app) .quantum-nav~#app .panel {
+    top: 84px;
+}
+
+body:has(.quantum-nav) > .panel {
+    top: 84px;
+}
+
+.quantum-nav__toggle {
+    display: block;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--qnav-line);
+    color: var(--qnav-text);
+    background: transparent;
+    border-radius: 9px;
+    padding: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1
+}
+
+:root[data-theme="light"] .quantum-nav .quantum-nav__toggle {
+    color: #075985;
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+}
+
+:root[data-theme="light"] .quantum-nav .quantum-nav__toggle:hover {
+    background: #bae6fd;
+    border-color: #38bdf8;
+}
+
+.quantum-nav__language {
+    flex: 0 0 auto;
+    width: max-content;
+    max-width: none;
+    min-height: 24px;
+    padding: 3px 6px;
+    border: 1px solid var(--qnav-line);
+    border-radius: 9px;
+    color: var(--qnav-text);
+    background: rgba(86, 214, 255, .1);
+    font: 700 9px "Segoe UI", Tahoma, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease;
+}
+
+.quantum-nav__language:hover {
+    border-color: rgba(125, 211, 252, .55);
+    background: rgba(86, 214, 255, .18);
+}
+
+.quantum-nav .quantum-nav__theme {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 28px;
+    min-width: 28px;
+    max-width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--qnav-line);
+    border-radius: 8px;
+    color: var(--qnav-text);
+    background: rgba(86, 214, 255, .1);
+    font: 700 15px "Segoe UI Symbol", "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.quantum-nav__theme:hover {
+    background: rgba(86, 214, 255, .18);
+}
+
+@media (max-width: 760px) {
+    .quantum-nav {
+        inset: 8px 9px auto;
+        gap: 8px;
+        padding: 8px 10px;
+    }
+    .quantum-nav__brand {
+        min-width: 0;
+    }
+    .quantum-nav__brand > span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .quantum-nav__links {
+        position: absolute;
+        inset: calc(100% + 7px) 0 auto;
+        display: none;
+        padding: 8px;
+        background: rgba(6, 14, 28, .96);
+        border: 1px solid var(--qnav-line);
+        border-radius: 13px;
+    }
+    .quantum-nav__links.is-open {
+        grid-template-columns: 1fr;
+    }
+    .quantum-nav__links a {
+        padding: 11px 12px;
+    }
+    body:has(.quantum-nav) > .panel {
+        top: 72px;
+        max-height: calc(100vh - 82px);
+        max-height: calc(100dvh - 82px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+
+@media (max-width: 360px) {
+    .quantum-nav {
+        gap: 7px;
+        padding: 7px 9px;
+    }
+    .quantum-nav__brand > span:last-child {
+        display: none;
+    }
+}
+
+.quantum-nav__theme {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--qnav-line);
+    border-radius: 8px;
+    color: var(--qnav-text);
+    background: rgba(86, 214, 255, .1);
+    font: 700 15px "Segoe UI Symbol", "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.quantum-nav__theme:hover {
+    background: rgba(86, 214, 255, .18);
+}

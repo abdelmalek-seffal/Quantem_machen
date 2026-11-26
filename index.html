@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quantum Lab | Laboratoire de simulations</title>
+    <link rel="stylesheet" href="menu.css?v=12">
+    <style>
+         :root {
+            --bg: #06101d;
+            --panel: rgba(12, 28, 48, .78);
+            --line: rgba(129, 196, 232, .2);
+            --text: #edf8ff;
+            --muted: #9db7cc;
+            --cyan: #56d6ff;
+            --green: #79f2bd
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        html {
+            min-height: 100%;
+            background: var(--bg)
+        }
+        
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: radial-gradient(circle at 12% 8%, rgba(86, 214, 255, .18), transparent 30%), radial-gradient(circle at 90% 80%, rgba(121, 242, 189, .12), transparent 28%), linear-gradient(145deg, #06101d, #0b1928 58%, #071824);
+            padding: 104px 20px 48px;
+            overflow-x: hidden
+        }
+        
+        main {
+            max-width: 1180px;
+            margin: auto
+        }
+        
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+            gap: 34px;
+            align-items: end;
+            padding: 34px 0 42px
+        }
+        
+        .eyebrow {
+            color: var(--green);
+            font-size: 12px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            font-weight: 700
+        }
+        
+        .hero h1 {
+            max-width: 700px;
+            margin: 12px 0 14px;
+            font-size: clamp(38px, 7vw, 78px);
+            line-height: .98;
+            letter-spacing: -.04em
+        }
+        
+        .hero p {
+            max-width: 630px;
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.7
+        }
+        
+        .hero-orbit {
+            position: relative;
+            aspect-ratio: 1;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(86, 214, 255, .18), transparent 48%), rgba(8, 23, 39, .58);
+            box-shadow: 0 0 90px rgba(86, 214, 255, .12);
+            overflow: hidden
+        }
+        
+        .hero-orbit:before,
+        .hero-orbit:after {
+            content: "";
+            position: absolute;
+            inset: 14%;
+            border: 1px solid rgba(86, 214, 255, .35);
+            border-radius: 50%;
+            transform: rotate(42deg) scaleX(.48)
+        }
+        
+        .hero-orbit:after {
+            inset: 24%;
+            transform: rotate(-38deg) scaleX(.52);
+            border-color: rgba(121, 242, 189, .4)
+        }
+        
+        .nucleus {
+            position: absolute;
+            inset: 43%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--cyan), var(--green));
+            box-shadow: 0 0 35px var(--cyan)
+        }
+        
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            margin: 12px 0 16px
+        }
+        
+        .section-head h2 {
+            margin: 0;
+            font-size: 25px
+        }
+        
+        .section-head span {
+            color: var(--muted);
+            font-size: 13px
+        }
+        
+        .experiments {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px
+        }
+        
+        .experiment {
+            display: flex;
+            flex-direction: column;
+            min-height: 200px;
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: var(--panel);
+            box-shadow: 0 16px 38px rgba(0, 0, 0, .18);
+            transition: transform .2s ease, border-color .2s ease
+        }
+        
+        .experiment:hover {
+            transform: translateY(-4px);
+            border-color: rgba(86, 214, 255, .62)
+        }
+        
+        .experiment .number {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800
+        }
+        
+        .experiment h3 {
+            margin: 24px 0 9px;
+            font-size: 20px
+        }
+        
+        .experiment p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6
+        }
+        
+        .open {
+            margin-top: auto;
+            padding-top: 22px;
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 700
+        }
+        
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 40px;
+            color: var(--muted);
+            font-size: 12px
+        }
+        
+        .status:before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green)
+        }
+        
+        footer {
+            margin-top: 44px;
+            color: #718da3;
+            font-size: 11px
+        }
+        
+        @media(max-width:850px) {
+            .hero {
+                grid-template-columns: 1fr
+            }
+            .hero-orbit {
+                width: min(260px, 70vw);
+                margin: auto
+            }
+            .experiments {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+        
+        @media(max-width:540px) {
+            body {
+                padding: 92px 14px 30px
+            }
+            .hero {
+                padding-top: 24px
+            }
+            .hero h1 {
+                font-size: 46px
+            }
+            .experiments {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <section class="hero">
+            <div>
+                <div class="eyebrow">Laboratoire de visualisation</div>
+                <h1>Explorer la matière en mouvement.</h1>
+                <p>Un espace de simulations interactives pour observer les rotations, les fonctions d’onde et les comportements quantiques en temps réel.</p>
+                <div class="status">Système local prêt à explorer</div>
+            </div>
+            <div class="hero-orbit" aria-hidden="true">
+                <div class="nucleus"></div>
+            </div>
+        </section>
+        <section aria-labelledby="experiments-title">
+            <div class="section-head">
+                <h2 id="experiments-title">Expériences</h2><span>08 modules disponibles</span></div>
+            <div class="experiments">
+                <a class="experiment" href="coarc.html"><span class="number">01 / DYNAMIQUE</span><h3>Trois corps</h3><p>Probabilités et interactions de rotation entre trois objets.</p><span class="open">Ouvrir l’expérience →</span></a>
+                <a class="experiment" href="hderogen.html"><span class="number">02 / ROTATION</span><h3>Sphère 3D</h3><p>Visualisation d’un axe de rotation avec réglages en direct.</p><span class="open">Ouvrir l’expérience →</span></a>
+                <a class="experiment" href="hydrogen_wave_functions_3D_PRO.html"><span class="number">03 / QUANTIQUE</span><h3>Hydrogène 3D</h3><p>Fonctions d’onde et nuages électroniques en trois dimensions.</p><span class="open">Ouvrir l’expérience →</span></a>
+                <a class="experiment" href="peroton%20spin%20imagen.html"><span class="number">04 / SPIN</span><h3>Spin du proton</h3><p>Anneau de contrôle et représentation d’une rotation polarisée.</p><span class="open">Ouvrir l’expérience →</span></a>
+                <a class="experiment" href="c.html"><span class="number">05 / RÉSEAU</span><h3>Grille 9 × 9</h3><p>Laboratoire de positions, champs et trajectoires de particules.</p><span class="open">Ouvrir l’expérience →</span></a>
+                <a class="experiment" href="محاكاة_حالات_المادة%20.html"><span class="number">06 / MATIÈRE</span><h3>États de la matière</h3><p>Simulation 3D des états solide, liquide et gazeux.</p><span class="open">Ouvrir l’expérience →</span></a>
+                <a class="experiment" href="atomic_orbitals_3d_responsive_fixed-.html"><span class="number">07 / ATOMIQUE</span><h3>Orbitales atomiques 3D</h3><p>Tableau interactif des orbitales atomiques avec modèles 3D.</p><span class="open">Ouvrir l’expérience →</span></a>
+                <a class="experiment" href="bose_einstein_interactive%20(1).html"><span class="number">08 / CONDENSATION</span><h3>بوز-أينشتاين</h3><p>Laboratoire interactif de condensation quantique et de dynamique des bosons.</p><span class="open">Ouvrir l’expérience →</span></a>
+            </div>
+        </section>
+        <footer>Quantum Lab · simulations locales · données de visite stockées sur votre machine</footer>
+    </main>
+    <script src="menu.js?v=7"></script>
+    <script>
+        fetch('/api/visit', {
+            method: 'POST'
+        }).catch(() => {});
+    </script>
+</body>
+
+</html>

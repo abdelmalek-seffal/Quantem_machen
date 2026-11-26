@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>بوز-أينشتاين | مختبر التكاثف الكمومي</title>
+<link rel="stylesheet" href="menu.css?v=12" />
+<style>
+  :root{
+    --bg:#040713;
+    --panel:rgba(10,16,30,.86);
+    --panel-soft:rgba(18,26,47,.72);
+    --panel-strong:rgba(8,13,26,.95);
+    --text:#eef6ff;
+    --muted:#91a3c1;
+    --accent:#62dcff;
+    --accent2:#b88cff;
+    --accent3:#ffb5f5;
+    --good:#69f0dc;
+    --warning:#ffd37d;
+    --border:rgba(255,255,255,.10);
+    --shadow:0 26px 70px rgba(0,0,0,.42);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 15% 10%,rgba(98,220,255,.10),transparent 24%),radial-gradient(circle at 84% 18%,rgba(184,140,255,.12),transparent 24%),linear-gradient(140deg,#02040b,#071022 54%,#040713);}
+  body{overflow-x:hidden}
+  button,input,select{font:inherit}
+  .wrap{max-width:1540px;margin:auto;padding:22px}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+  .title h1{font-size:clamp(30px,4vw,52px);margin:0 0 8px;letter-spacing:-1px;line-height:1.05}
+  .title h1 span{color:var(--accent)}
+  .title p{margin:0;max-width:920px;color:var(--muted);font-size:14px;line-height:1.85}
+  .header-status{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{padding:9px 12px;border:1px solid var(--border);background:rgba(255,255,255,.035);border-radius:999px;font-size:12px;color:#dce8fa;backdrop-filter:blur(10px)}
+  .layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(360px,.78fr);gap:18px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+  .sim-card{padding:13px;overflow:hidden}
+  .sim-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 9px 12px}
+  .sim-top h2{font-size:18px;margin:0}
+  .sim-actions{display:flex;gap:7px}
+  .mini-btn{width:auto;padding:8px 10px;font-size:11px;border-radius:10px}
+  .state{padding:7px 10px;border:1px solid rgba(105,240,220,.23);background:rgba(105,240,220,.07);color:var(--good);border-radius:999px;font-size:11px;white-space:nowrap}
+  #scene{position:relative;height:690px;border-radius:19px;overflow:hidden;background:radial-gradient(circle at 50% 52%,rgba(98,220,255,.07),transparent 28%),radial-gradient(circle at 54% 46%,rgba(184,140,255,.06),transparent 56%),linear-gradient(180deg,#02060f,#02040b);border:1px solid rgba(255,255,255,.075);touch-action:none}
+  canvas{display:block;width:100%;height:100%}
+  .overlay{position:absolute;inset:0;pointer-events:none}
+  .hud{position:absolute;top:14px;left:14px;display:grid;gap:7px}
+  .hud-box{min-width:145px;padding:9px 11px;border:1px solid rgba(255,255,255,.08);background:rgba(1,5,12,.42);border-radius:11px;backdrop-filter:blur(8px)}
+  .hud-box small{display:block;color:#8295b3;font-size:10px;margin-bottom:3px}.hud-box strong{font-size:14px}
+  .axis{position:absolute;left:16px;bottom:15px;color:#7d8da8;font-size:10px;line-height:1.65}
+  .legend{position:absolute;right:15px;bottom:15px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+  .lg{display:flex;align-items:center;gap:6px;font-size:10px;color:#bdc9dc;background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.07);padding:6px 8px;border-radius:9px;backdrop-filter:blur(6px)}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .side{display:flex;flex-direction:column;gap:14px}
+  .controls{padding:14px}
+  .panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .panel-title h3{font-size:16px;margin:0}.panel-title small{color:#7587a4;font-size:10px}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:13px;margin-bottom:12px}
+  .tab{background:transparent;border:0;border-radius:9px;padding:9px 8px;color:#8292ad;cursor:pointer}.tab.active{background:rgba(98,220,255,.10);color:#dff8ff;border:1px solid rgba(98,220,255,.16)}
+  .tab-page{display:none}.tab-page.active{display:block}
+  .control{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+  .control:last-child{border-bottom:0}
+  .label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;color:#d9e6fa;font-size:12px}
+  .value{font-weight:750;color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+  .range-scale{display:flex;justify-content:space-between;color:#657693;font-size:9px;margin-top:3px}
+  select,.select-btn,button.action{width:100%;border-radius:11px;border:1px solid var(--border);background:#070d19;color:var(--text);padding:10px 11px;font-size:12px;outline:none}
+  select{cursor:pointer}
+  .preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .preset{padding:9px 7px;border-radius:11px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);color:#c7d3e7;cursor:pointer;font-size:11px}.preset:hover{border-color:rgba(98,220,255,.30)}
+  .toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .toggle{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid rgba(255,255,255,.07);border-radius:11px;background:rgba(255,255,255,.025);font-size:11px;color:#c9d5e9;cursor:pointer}
+  .toggle input{accent-color:var(--accent)}
+  .buttons{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:11px}
+  button.action{cursor:pointer;background:linear-gradient(135deg,rgba(98,220,255,.16),rgba(184,140,255,.14));transition:.2s transform,.2s border-color}.action:hover{transform:translateY(-1px);border-color:rgba(98,220,255,.35)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+  .stat{padding:11px;border-radius:13px;background:var(--panel-soft);border:1px solid rgba(255,255,255,.06)}
+  .stat b{display:block;font-size:18px;margin-bottom:3px}.stat span{color:var(--muted);font-size:10px}
+  .phase{margin-top:10px;padding:11px;border-radius:13px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
+  .bar{height:9px;background:#070d18;border-radius:999px;overflow:hidden;margin-top:7px}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));transition:width .2s}
+  .info{padding:16px}.info h3{margin:0 0 9px;font-size:15px}.info p{margin:0 0 10px;color:#b9c7dc;font-size:12px;line-height:1.85}.eq{padding:10px 11px;border-radius:11px;background:#060b15;border:1px solid rgba(98,220,255,.12);font:20px "Times New Roman",serif;text-align:center;color:#e8f4ff;margin:9px 0}
+  .timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.step{padding:9px;text-align:center;border:1px solid rgba(255,255,255,.06);border-radius:11px;color:#7f90aa;font-size:10px}.step.active{border-color:rgba(98,220,255,.25);color:#e1fbff;background:rgba(98,220,255,.06)}
+  footer{margin-top:16px;color:#71829d;font-size:10px;text-align:center}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}#scene{height:610px}.side{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
+  @media (max-width:740px){.wrap{padding:12px}header{flex-direction:column}.header-status{justify-content:flex-start}.side{display:flex}#scene{height:480px}.legend{max-width:100%}.buttons{grid-template-columns:1fr 1fr 1fr}}
+  @media (max-width:520px){.toggle-grid,.preset-grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.buttons{grid-template-columns:1fr 1fr}.buttons button:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1>بوز-أينشتاين</h1>
+      <p>واجهة مطوّرة لمحاكاة تكاثف بوز–أينشتاين بصريًا، مع نموذج جسيمي ثلاثي الأبعاد وهمي، نواة مكثفة، حلقات موجية، كثافة احتمالية، وتحكم منفصل في الفيزياء والمظهر.</p>
+    </div>
+    <div class="header-status">
+      <div class="pill">BEC · Quantum State</div>
+      <div class="pill" id="headerMode">سحابة كمومية</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card sim-card">
+      <div class="sim-top">
+        <div>
+          <h2>المجسم الكمومي ثلاثي الأبعاد</h2>
+        </div>
+        <div class="sim-actions">
+          <div class="state" id="stateBadge">غاز بوزوني متشتت</div>
+          <button class="mini-btn" id="focusBtn">تركيز على النواة</button>
+        </div>
+      </div>
+      <div id="scene">
+        <canvas id="canvas"></canvas>
+        <div class="overlay">
+          <div class="hud">
+            <div class="hud-box"><small>درجة الحرارة</small><strong id="hudTemp">72%</strong></div>
+            <div class="hud-box"><small>الكثافة في الحالة الأرضية</small><strong id="hudCond">2%</strong></div>
+            <div class="hud-box"><small>سرعة نسبية</small><strong id="hudSpeed">1.01</strong></div>
+          </div>
+          <div class="axis">اسحب للتدوير · عجلة للتقريب · زر «تركيز» لإبراز نواة BEC</div>
+          <div class="legend">
+            <div class="lg"><span class="dot" style="background:#62dcff;box-shadow:0 0 8px #62dcff"></span>بوزونات ساخنة</div>
+            <div class="lg"><span class="dot" style="background:#b88cff;box-shadow:0 0 8px #b88cff"></span>بوزونات مبردة</div>
+            <div class="lg"><span class="dot" style="background:#ffb5f5;box-shadow:0 0 10px #ffb5f5"></span>النواة المكثفة</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card controls">
+        <div class="panel-title"><h3>لوحة التحكم المتقدمة</h3><small>واجهة BEC v2</small></div>
+        <div class="tabs">
+          <button class="tab active" data-tab="physics">الفيزياء</button>
+          <button class="tab" data-tab="model">المجسم</button>
+          <button class="tab" data-tab="display">العرض</button>
+        </div>
+
+        <div class="tab-page active" id="tab-physics">
+          <div class="control">
+            <div class="label-row"><span>درجة الحرارة النسبية</span><span class="value" id="tempVal">72%</span></div>
+            <input id="temp" type="range" min="0" max="100" value="72" />
+            <div class="range-scale"><span>أبرد</span><span>العتبة الكمومية</span><span>أسخن</span></div>
+          </div>
+          <div class="control">
+            <div class="label-row"><span>عدد الجسيمات</span><span class="value" id="countVal">650</span></div>
+            <input id="count" type="range" min="150" max="1600" step="50" value="650" />
+          </div>
+          <div class="control">
+            <div class="label-row"><span>الكتلة النسبية</span><span class="value" id="massVal">1.0×</span></div>
+            <input id="mass" type="range" min="0.5" max="3" step="0.1" value="1" />
+          </div>
+          <div class="control">
+            <div class="label-row"><span>معدل التفاعل الحراري</span><span class="value" id="thermalVal">1.0×</span></div>
+            <input id="thermal" type="range" min="0" max="2" step="0.1" value="1" />
+          </div>
+          <div class="control">
+            <div class="label-row"><span>حالات جاهزة</span></div>
+            <div class="preset-grid">
+              <button class="preset" data-preset="hot">غاز ساخن</button>
+              <button class="preset" data-preset="cool">تبريد</button>
+              <button class="preset" data-preset="bec">BEC</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-page" id="tab-model">
+          <div class="control">
+            <div class="label-row"><span>شكل المجسم</span></div>
+            <select id="modelMode">
+              <option value="cloud">سحابة جسيمية ثلاثية الأبعاد</option>
+              <option value="core">نواة BEC مركزية</option>
+              <option value="wave">موجة احتمالية</option>
+              <option value="hybrid" selected>سحابة + نواة + موجة</option>
+            </select>
+          </div>
+          <div class="control">
+            <div class="label-row"><span>حجم النواة</span><span class="value" id="coreVal">100%</span></div>
+            <input id="coreSize" type="range" min="40" max="180" value="100" />
+          </div>
+          <div class="control">
+            <div class="label-row"><span>سُمك السحابة</span><span class="value" id="cloudVal">100%</span></div>
+            <input id="cloudSize" type="range" min="60" max="160" value="100" />
+          </div>
+          <div class="control">
+            <div class="label-row"><span>كثافة الحلقات الموجية</span><span class="value" id="ringsVal">6</span></div>
+            <input id="rings" type="range" min="0" max="12" step="1" value="6" />
+          </div>
+        </div>
+
+        <div class="tab-page" id="tab-display">
+          <div class="control">
+            <div class="label-row"><span>وضع العرض</span></div>
+            <select id="viewMode">
+              <option value="realistic">كمومي واقعي</option>
+              <option value="density">خريطة كثافة</option>
+              <option value="ground">الحالة الأرضية</option>
+              <option value="wire">شبكة حجمية</option>
+            </select>
+          </div>
+          <div class="control">
+            <div class="toggle-grid">
+              <label class="toggle"><input id="autoRotate" type="checkbox" checked /> دوران تلقائي</label>
+              <label class="toggle"><input id="showGrid" type="checkbox" checked /> شبكة ثلاثية</label>
+              <label class="toggle"><input id="showVectors" type="checkbox" /> متجهات الحركة</label>
+              <label class="toggle"><input id="showTrails" type="checkbox" checked /> آثار الحركة</label>
+              <label class="toggle"><input id="showGlow" type="checkbox" checked /> وهج النواة</label>
+              <label class="toggle"><input id="highContrast" type="checkbox" /> تباين مرتفع</label>
+            </div>
+          </div>
+          <div class="control">
+            <div class="label-row"><span>شدة الإضاءة</span><span class="value" id="glowVal">70%</span></div>
+            <input id="glow" type="range" min="20" max="140" value="70" />
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button class="action" id="pause">إيقاف مؤقت</button>
+          <button class="action" id="focusBtn2">تركيز</button>
+          <button class="action" id="reset">إعادة ضبط</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="condensed">2%</b><span>النسبة المكثفة</span></div>
+          <div class="stat"><b id="speed">1.01</b><span>السرعة النسبية</span></div>
+          <div class="stat"><b id="occupancy">18%</b><span>إشغال الحالة الكمومية</span></div>
+          <div class="stat"><b id="phaseTemp">دون العتبة</b><span>العبور الطوري</span></div>
+        </div>
+        <div class="phase">
+          <div class="label-row"><span>مؤشر التكاثف</span><span class="value" id="phaseLabel">غاز ساخن</span></div>
+          <div class="bar"><div class="fill" id="phaseFill"></div></div>
+        </div>
+      </section>
+
+      <section class="card info">
+        <h3>قراءة سريعة للمشهد</h3>
+        <p id="explain">عند الحرارة المرتفعة تنتشر البوزونات وتظهر سرعات مختلفة. بخفض الحرارة تزداد كثافة الجسيمات القريبة من الحالة الأرضية.</p>
+        <div class="eq">n(E) = 1 / (e<sup>(E−μ)/kT</sup> − 1)</div>
+        <p>في النموذج المبسط، تُمثّل النواة اللامعة الجسيمات ذات الإشغال المرتفع للحالة الأرضية، بينما تمثل الهالة الموجية توزعًا احتماليًا بصريًا.</p>
+        <div class="timeline"><div class="step" id="s1">1 · غاز ساخن</div><div class="step" id="s2">2 · تبريد</div><div class="step" id="s3">3 · BEC</div></div>
+      </section>
+    </aside>
+  </div>
+  <footer>محاكاة تعليمية بصرية مبسطة؛ المؤشرات النسبية ليست حسابًا عدديًا لنظام ذري حقيقي.</footer>
+</div>
+
+<script src="menu.js?v=7"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas=$('canvas'), ctx=canvas.getContext('2d'), scene=$('scene');
+  const temp=$('temp'), count=$('count'), mass=$('mass'), thermal=$('thermal'), viewMode=$('viewMode');
+  const modelMode=$('modelMode'), coreSize=$('coreSize'), cloudSize=$('cloudSize'), rings=$('rings'), glow=$('glow');
+  const pause=$('pause'), reset=$('reset'), focusBtn=$('focusBtn'), focusBtn2=$('focusBtn2');
+  const autoRotate=$('autoRotate'), showGrid=$('showGrid'), showVectors=$('showVectors'), showTrails=$('showTrails'), showGlow=$('showGlow'), highContrast=$('highContrast');
+  const tempVal=$('tempVal'),countVal=$('countVal'),massVal=$('massVal'),thermalVal=$('thermalVal'),coreVal=$('coreVal'),cloudVal=$('cloudVal'),ringsVal=$('ringsVal'),glowVal=$('glowVal');
+  const condensed=$('condensed'),speed=$('speed'),occupancy=$('occupancy'),phaseTemp=$('phaseTemp'),phaseFill=$('phaseFill'),phaseLabel=$('phaseLabel'),stateBadge=$('stateBadge'),headerMode=$('headerMode'),explain=$('explain');
+  const hudTemp=$('hudTemp'),hudCond=$('hudCond'),hudSpeed=$('hudSpeed');
+
+  let W=0,H=0,dpr=1,particles=[],trails=[];
+  let paused=false, dragging=false, px=0,py=0, rotX=-.34,rotY=.55,zoom=1,focus=0, last=performance.now(),simTime=0;
+  const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const resize=()=>{const r=scene.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+  addEventListener('resize',resize); resize();
+
+  function particle(i){
+    const a=Math.random()*Math.PI*2,u=Math.random()*2-1,s=Math.sqrt(1-u*u),rad=.45+Math.random()*1.02;
+    return {x:Math.cos(a)*s*rad,y:u*rad,z:Math.sin(a)*s*rad,vx:rand(-1,1),vy:rand(-1,1),vz:rand(-1,1),phase:Math.random()*Math.PI*2,seed:Math.random(),r:Math.random()};
+  }
+  function rebuild(){const old=particles;particles=Array.from({length:+count.value},(_,i)=>old[i]||particle(i));trails=particles.map(()=>[]);}
+  rebuild();
+
+  function metrics(){
+    const T=+temp.value/100, massV=+mass.value, thermalV=+thermal.value;
+    const cold=Math.pow(1-T,1.35), effective=clamp(cold*(1.16/Math.sqrt(massV))*(.78+.24*thermalV),0,1);
+    const frac=clamp(Math.pow(effective,2.2),0,.985), v=Math.max(.035,(.12+T*1.14)*thermalV)/Math.sqrt(massV);
+    return {T,massV,thermalV,cold,effective,frac,v,occ:Math.round(7+93*frac)};
+  }
+  function rotate(p){
+    const cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
+    const x1=p.x*cy-p.z*sy,z1=p.x*sy+p.z*cy,y1=p.y*cx-z1*sx,z2=p.y*sx+z1*cx;
+    return {x:x1,y:y1,z:z2};
+  }
+  function project(p){
+    const q=rotate(p),pers=2.8/(2.8+q.z*.90);return {x:W/2+q.x*W*.27*zoom*pers,y:H/2+q.y*H*.36*zoom*pers,z:q.z,s:pers};
+  }
+  function normalize(p){const l=Math.hypot(p.x,p.y,p.z);if(l>1.26){p.x*=1.26/l;p.y*=1.26/l;p.z*=1.26/l}}
+
+  function step(dt){
+    const m=metrics();simTime+=dt;
+    if(autoRotate.checked)rotY+=dt*(.11+.08*(1-m.T));
+    focus += (0-focus)*dt*.9;
+    const thermalFactor=.65+.55*m.thermalV;
+    for(let i=0;i<particles.length;i++){
+      const p=particles[i], r=Math.hypot(p.x,p.y,p.z)||1, cond=p.seed<m.frac;
+      const shellPull=(r-0.75)*.08;
+      p.vx += rand(-1,1)*m.v*dt*thermalFactor - p.x*(m.frac*.55)*dt;
+      p.vy += rand(-1,1)*m.v*dt*thermalFactor - p.y*(m.frac*.55)*dt;
+      p.vz += rand(-1,1)*m.v*dt*thermalFactor - p.z*(m.frac*.55)*dt;
+      if(cond){const pull=(.95+1.9*m.frac)*dt;p.x-=p.x*pull;p.y-=p.y*pull;p.z-=p.z*pull;p.vx*=Math.max(0,1-1.8*dt);p.vy*=Math.max(0,1-1.8*dt);p.vz*=Math.max(0,1-1.8*dt)}else{p.vx-=p.x*shellPull*dt;p.vy-=p.y*shellPull*dt;p.vz-=p.z*shellPull*dt}
+      const damp=clamp(1-(.42+1.35*m.frac)*dt,.78,.999);p.vx*=damp;p.vy*=damp;p.vz*=damp;
+      const jitter=.012+.07*m.T;
+      p.x+=p.vx*dt*.46+Math.sin(simTime*.9+p.phase)*jitter*dt;
+      p.y+=p.vy*dt*.46+Math.cos(simTime*.8+p.phase*1.7)*jitter*dt;
+      p.z+=p.vz*dt*.46+Math.sin(simTime*.7+p.phase*.8)*jitter*dt;
+      ['x','y','z'].forEach(k=>{if(Math.abs(p[k])>1.12){p[k]=Math.sign(p[k])*1.12;p['v'+k]*=-.76}});normalize(p);
+      if(showTrails.checked && (i%3===0)){const q=project(p);trails[i].push([q.x,q.y]);if(trails[i].length>6)trails[i].shift()}
+    }
+  }
+
+  function particleColor(m,p){
+    if(p.seed<m.frac)return '255,181,245';
+    if(highContrast.checked)return m.T>.55?'80,235,255':'198,150,255';
+    return m.T>.55?'98,220,255':'184,140,255';
+  }
+  function sphere(cx,cy,r,stops){const g=ctx.createRadialGradient(cx-r*.28,cy-r*.3,0,cx,cy,r);for(const s of stops)g.addColorStop(s[0],s[1]);return g}
+
+  function drawGrid(cx,cy,R){
+    if(!showGrid.checked)return;
+    ctx.save();ctx.strokeStyle='rgba(120,170,220,.065)';ctx.lineWidth=1;
+    for(let i=-4;i<=4;i++){
+      const yy=cy+i*R*.12;ctx.beginPath();ctx.ellipse(cx,yy,R*(.62+.04*Math.abs(i)),R*.19,0,0,Math.PI*2);ctx.stroke();
+      const xx=cx+i*R*.12;ctx.beginPath();ctx.ellipse(xx,cy,R*.19,R*(.62+.04*Math.abs(i)),0,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawCore(cx,cy,R,m){
+    const strength=(.18+.82*m.frac)*(+glow.value/70);
+    if(showGlow.checked){ctx.save();ctx.fillStyle=sphere(cx,cy,R*.40,[[0,`rgba(255,235,253,${.28*strength})`],[.22,`rgba(255,181,245,${.20*strength})`],[.68,`rgba(184,140,255,${.08*strength})`],[1,'rgba(0,0,0,0)']]);ctx.beginPath();ctx.arc(cx,cy,R*.42,0,Math.PI*2);ctx.fill();ctx.restore()}
+    const coreR=R*.16*(+coreSize.value/100)*(.65+.75*m.frac)+focus*R*.08;
+    ctx.save();ctx.fillStyle=sphere(cx,cy,coreR,[[0,'rgba(255,255,255,.95)'],[.20,'rgba(255,217,250,.92)'],[.58,'rgba(255,181,245,.65)'],[1,'rgba(184,140,255,.05)']]);ctx.shadowBlur=showGlow.checked?26:8;ctx.shadowColor='rgba(255,181,245,.75)';ctx.beginPath();ctx.arc(cx,cy,coreR,0,Math.PI*2);ctx.fill();ctx.restore();
+    for(let j=0;j<8;j++){const a=simTime*(.22+j*.004)+j*Math.PI/4;const rr=coreR*(1.25+.12*Math.sin(simTime+j));ctx.fillStyle='rgba(255,221,248,.55)';ctx.beginPath();ctx.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,1.4,0,Math.PI*2);ctx.fill()}
+  }
+  function drawWaves(cx,cy,R,m){
+    const n=+rings.value, active=(modelMode.value==='wave'||modelMode.value==='hybrid'||viewMode.value==='density'); if(!active||n===0)return;
+    ctx.save();for(let i=1;i<=n;i++){const rr=R*(.13+i/n*.33)+Math.sin(simTime*1.5+i)*2.0;ctx.beginPath();ctx.ellipse(cx,cy,rr,rr*(.25+.06*Math.sin(i)),rotY*.20,0,Math.PI*2);ctx.strokeStyle=`rgba(130,200,255,${.025+.018*(n-i)+.06*m.frac})`;ctx.lineWidth=1.1;ctx.stroke()}ctx.restore();
+  }
+  function drawWire(cx,cy,R){if(viewMode.value!=='wire')return;ctx.save();ctx.strokeStyle='rgba(160,210,255,.11)';ctx.lineWidth=1;for(let i=0;i<12;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*(.22+i*.06),R*(.10+i*.025),i*Math.PI/24,0,Math.PI*2);ctx.stroke()}ctx.restore()}
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);const m=metrics(),cx=W/2,cy=H/2,R=Math.min(W,H)*.34*(.92+.06*focus),cloudScale=+cloudSize.value/100;
+    const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*1.8);bg.addColorStop(0,'rgba(60,100,180,.07)');bg.addColorStop(.45,'rgba(70,45,130,.045)');bg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    drawGrid(cx,cy,R);drawWaves(cx,cy,R,m);drawWire(cx,cy,R);
+
+    if(modelMode.value!=='core' && modelMode.value!=='wave'){
+      ctx.save();ctx.strokeStyle='rgba(175,205,245,.09)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,R,R*.34,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(cx,cy,R*.44,R*.98,rotY*.18,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
+
+    const projected=particles.map((p,i)=>{const q=project({x:p.x*cloudScale,y:p.y*cloudScale,z:p.z*cloudScale});return {p,q,i,cond:p.seed<m.frac}}).sort((a,b)=>a.q.z-b.q.z);
+    for(const item of projected){
+      const {p,q,i,cond}=item;if(modelMode.value==='core' && !cond)continue;if(modelMode.value==='wave')continue;
+      if(showTrails.checked && trails[i] && trails[i].length>1 && !cond){ctx.save();ctx.lineWidth=.8;ctx.strokeStyle='rgba(80,190,255,.10)';ctx.beginPath();trails[i].forEach((t,k)=>k?ctx.lineTo(t[0],t[1]):ctx.moveTo(t[0],t[1]));ctx.stroke();ctx.restore()}
+      let rr=(cond?2.2:1.15)*q.s*(W<700?1.05:1.28);if(viewMode.value==='density')rr*=cond?1.85:1.22;if(viewMode.value==='ground'&&!cond)rr*=.55;if(modelMode.value==='core')rr*=1.4;
+      const alpha=cond?(.45+.48*m.frac):(.25+.48*m.T), c=particleColor(m,p);ctx.save();ctx.fillStyle=`rgba(${c},${alpha})`;ctx.shadowBlur=showGlow.checked?(cond?13:6):1;ctx.shadowColor=`rgba(${c},${alpha*.85})`;ctx.beginPath();ctx.arc(q.x,q.y,rr,0,Math.PI*2);ctx.fill();
+      if(showVectors.checked && i%14===0){ctx.strokeStyle=`rgba(${c},.25)`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+p.vx*9,q.y-p.vy*9);ctx.stroke()}
+      ctx.restore();
+    }
+    if(modelMode.value!=='cloud' && viewMode.value!=='wire')drawCore(cx,cy,R,m);
+    else if(m.frac>.05 && showGlow.checked){ctx.save();ctx.fillStyle='rgba(255,181,245,.18)';ctx.shadowBlur=28;ctx.shadowColor='rgba(255,181,245,.4)';ctx.beginPath();ctx.arc(cx,cy,3+8*m.frac,0,Math.PI*2);ctx.fill();ctx.restore()}
+
+    ctx.save();ctx.strokeStyle='rgba(130,180,230,.09)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
+
+  function updateUI(){
+    const m=metrics(),t=Math.round(+temp.value), f=Math.round(m.frac*100);
+    tempVal.textContent=t+'%';countVal.textContent=count.value;massVal.textContent=(+mass.value).toFixed(1)+'×';thermalVal.textContent=(+thermal.value).toFixed(1)+'×';
+    coreVal.textContent=coreSize.value+'%';cloudVal.textContent=cloudSize.value+'%';ringsVal.textContent=rings.value;glowVal.textContent=glow.value+'%';
+    condensed.textContent=f+'%';speed.textContent=m.v.toFixed(2);occupancy.textContent=m.occ+'%';phaseTemp.textContent=m.frac>.18?'قريب من / بعد العتبة':'دون العتبة';phaseFill.style.width=f+'%';
+    hudTemp.textContent=t+'%';hudCond.textContent=f+'%';hudSpeed.textContent=m.v.toFixed(2);
+    if(t>62){phaseLabel.textContent='غاز بوزوني ساخن';stateBadge.textContent='غاز متشتت';explain.textContent='الطاقة الحرارية مرتفعة؛ الجسيمات منتشرة وسرعاتها النسبية أكبر، لذلك لا تظهر نواة مكثفة واضحة.'}
+    else if(t>28){phaseLabel.textContent='تبريد واقتراب من العتبة';stateBadge.textContent='تبريد متزايد';explain.textContent='مع خفض الحرارة تتباطأ الحركة وتبدأ الجسيمات المبردة بالتجمع قرب المركز.'}
+    else if(t>10){phaseLabel.textContent='بداية التكاثف';stateBadge.textContent='منطقة انتقال كمومي';explain.textContent='تظهر نواة أكثر كثافة، ويزداد تمثيل الحالة الأرضية مقارنة بالسحابة الحرارية.'}
+    else{phaseLabel.textContent='تكاثف بوز-أينشتاين';stateBadge.textContent='BEC · حالة جماعية';explain.textContent='في هذا النموذج البصري أصبحت الحصة المكثفة كبيرة، فتظهر نواة كمومية لامعة وهالة موجية أوضح.'}
+    headerMode.textContent=modelMode.options[modelMode.selectedIndex].text.split(' ')[0]+' · '+viewMode.options[viewMode.selectedIndex].text.split(' ')[0];
+    $('s1').classList.toggle('active',t>62);$('s2').classList.toggle('active',t<=62&&t>10);$('s3').classList.toggle('active',t<=10);
+  }
+
+  document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));tab.classList.add('active');$('tab-'+tab.dataset.tab).classList.add('active')}));
+  [temp,mass,thermal,coreSize,cloudSize,rings,glow].forEach(e=>e.addEventListener('input',updateUI));
+  [viewMode,modelMode].forEach(e=>e.addEventListener('change',updateUI));
+  count.addEventListener('input',()=>{rebuild();updateUI()});
+  pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'متابعة':'إيقاف مؤقت'});
+  function focusCore(){focus=1;zoom=1.24;rotX=-.22}
+  focusBtn.addEventListener('click',focusCore);focusBtn2.addEventListener('click',focusCore);
+  document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{
+    const p=b.dataset.preset;if(p==='hot'){temp.value=82;modelMode.value='cloud';viewMode.value='realistic'}
+    if(p==='cool'){temp.value=30;modelMode.value='hybrid';viewMode.value='density'}
+    if(p==='bec'){temp.value=5;modelMode.value='hybrid';viewMode.value='ground';coreSize.value=125;cloudSize.value=88;rings.value=9}
+    rebuild();updateUI();
+  }));
+  reset.addEventListener('click',()=>{temp.value=72;count.value=650;mass.value=1;thermal.value=1;coreSize.value=100;cloudSize.value=100;rings.value=6;glow.value=70;viewMode.value='realistic';modelMode.value='hybrid';autoRotate.checked=true;showGrid.checked=true;showVectors.checked=false;showTrails.checked=true;showGlow.checked=true;highContrast.checked=false;paused=false;pause.textContent='إيقاف مؤقت';rotX=-.34;rotY=.55;zoom=1;focus=0;rebuild();updateUI()});
+  [autoRotate,showGrid,showVectors,showTrails,showGlow,highContrast].forEach(e=>e.addEventListener('change',updateUI));
+
+  scene.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;scene.setPointerCapture(e.pointerId)});
+  scene.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;rotY+=dx*.006;rotX=clamp(rotX+dy*.006,-1.25,1.25)});
+  scene.addEventListener('pointerup',()=>dragging=false);scene.addEventListener('pointercancel',()=>dragging=false);
+  scene.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.72,1.8)},{passive:false});
+
+  function frame(now){const dt=Math.min(.035,(now-last)/1000);last=now;if(!paused)step(dt);draw();updateUI();requestAnimationFrame(frame)}
+  updateUI();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
